@@ -16,9 +16,10 @@
     .container { max-width: 1280px; margin: 0 auto; }
     .header { background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
     .brand-header { display: flex; align-items: center; gap: 14px; }
-    .puig-emblem { width: 44px; height: 52px; flex-shrink: 0; }
-    .puig-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 13px; letter-spacing: 0.28em; color: var(--taupe-dark); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
-    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+    .puig-logo-box { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 48px; }
+    .puig-emblem { width: 44px; height: 48px; display: block; }
+    .puig-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 11px; letter-spacing: 0.22em; color: var(--primary); font-weight: 700; margin-top: 3px; text-align: center; }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.25; }
     .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn { background: var(--primary); color: #fff; border: none; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -63,24 +64,26 @@
 <div class="container">
   <div class="header">
     <div class="brand-header">
-      <svg class="puig-emblem" viewBox="0 0 120 140" fill="none" xmlns="http://w3.org" aria-label="PUIG">
-        <path d="M60 8C53 8 48 13 48 20C48 25 51 29 53 34C55 39 54 45 50 49C45 54 43 61 46 68C49 75 56 79 63 78C70 77 75 71 76 64C77 57 73 51 69 47C66 43 65 38 67 33C69 28 72 25 72 20C72 13 67 8 60 8ZM60 68C56.5 68 53.5 65 53.5 61.5C53.5 58 56.5 55 60 55C63.5 55 66.5 58 66.5 61.5C66.5 65 63.5 68 60 68Z" fill="#C2B5A3"/>
-        <path d="M44 26C35 19 22 22 19 32C16 41 23 48 31 46C37 44 40 39 43 43C46 47 38 56 38 64C38 77 48 86 60 86C72 86 82 77 82 64C82 55 75 47 78 43C81 39 84 44 90 46C98 48 105 41 102 32C99 22 86 19 77 26" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M23 46C13 47 8 57 12 67C16 76 26 75 29 67C31 61 30 55 32 63C34 79 45 94 60 94C75 94 86 79 88 63C90 55 89 61 91 67C94 75 104 76 108 67C112 57 107 47 97 46" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M13 69C9 82 17 97 31 102C43 107 52 103 60 103C68 103 77 107 89 102C103 97 111 82 107 69" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M20 93C27 108 42 114 60 114C78 114 93 108 100 93" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M33 111C42 120 52 123 64 123" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
-        <circle cx="66" cy="123" r="4.5" fill="#C2B5A3"/>
-        <circle cx="38" cy="59" r="2.2" fill="#C2B5A3"/>
-      </svg>
-      <div>
+      <div class="puig-logo-box">
+        <svg class="puig-emblem" viewBox="0 0 100 110" fill="none" xmlns="http://w3.org" aria-label="PUIG">
+          <path d="M50 6C44.5 6 40 10.5 40 16C40 20 42.5 23.5 44.5 27.5C46.5 31.5 45.5 36.5 42 40C38 44 36.5 50 39 55.5C41.5 61 47 64 52.5 63.5C58 63 62 58 63 52.5C64 47 60.5 42 57.5 38.5C55 35.5 54 31.5 55.5 27.5C57.5 23.5 60 20 60 16C60 10.5 55.5 6 50 6ZM50 55C47.2 55 45 52.8 45 50C45 47.2 47.2 45 50 45C52.8 45 55 47.2 55 50C55 52.8 52.8 55 50 55Z" fill="#C2B5A3"/>
+          <path d="M36 21C28 15 17 18 15 26C13 33 19 39 26 37.5C31 36.5 33.5 32 36 35.5C38.5 39 32 46 32 53C32 63.5 40 71 50 71C60 71 68 63.5 68 53C68 46 61.5 39 64 35.5C66.5 32 69 36.5 74 37.5C81 39 87 33 85 26C83 18 72 15 64 21" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M18 38C10 39 6 47 9.5 55C13 62.5 21 62 23.5 55C25 50.5 24.5 45.5 26 52C28 65 37 78 50 78C63 78 72 65 74 52C75.5 45.5 75 50.5 76.5 55C79 62 87 62.5 90.5 55C94 47 90 39 82 38" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M10 57C7 68 14 80 25.5 84.5C35.5 88.5 43 85.5 50 85.5C57 85.5 64.5 88.5 74.5 84.5C86 80 93 68 90 57" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M16 77C22 89.5 34.5 94.5 50 94.5C65.5 94.5 78 89.5 84 77" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M27 92C34.5 99.5 43 102 53 102" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="55" cy="102" r="3.8" fill="#C2B5A3"/>
+          <circle cx="31.5" cy="49" r="1.8" fill="#C2B5A3"/>
+        </svg>
         <div class="puig-wordmark">PUIG</div>
+      </div>
+      <div>
         <h1>Календарь маркетинговых активностей</h1>
-        <div class="meta" id="statusText">Загрузите таблицу календаря в формате CSV (из Excel)</div>
+        <div class="meta" id="statusText">Загрузите обычный Excel-файл (.xlsx) или CSV</div>
       </div>
     </div>
     <div class="btn-group">
-      <label class="btn" for="fileInput">📂 Загрузить календарь (.csv)</label>
+      <label class="btn" for="fileInput">📂 Загрузить Excel (.xlsx)</label>
       <input type="file" id="fileInput">
       <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
     </div>
@@ -123,13 +126,14 @@
   <div class="cards-grid" id="cardsContainer">
     <div class="empty-state">
       <h3>Нет загруженных данных</h3>
-      <p>В Excel нажмите <b>Файл → Сохранить как → CSV UTF-8 (*.csv)</b> (лист «Выгрузка» или нужной сети), затем нажмите кнопку <b>«Загрузить календарь (.csv)»</b> выше.</p>
+      <p>Нажмите <b>«Загрузить Excel (.xlsx)»</b> и выберите ваш файл календаря — приложение само считает листы сетей без интернета.</p>
     </div>
   </div>
 </div>
 <script>
   let allRecords = [];
   let activeNetwork = 'ALL';
+  const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
 
   window.onload = () => {
     try {
@@ -143,59 +147,63 @@
     } catch (e) {}
   };
 
-  document.getElementById('fileInput').addEventListener('change', function(e) {
+  document.getElementById('fileInput').addEventListener('change', async function(e) {
     const file = e.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById('statusText');
-    if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xls')) {
-      statusEl.textContent = '⚠️ Сохраните таблицу в Excel как CSV UTF-8 (*.csv) и загрузите её.';
-      e.target.value = '';
-      return;
-    }
-    statusEl.textContent = '⏳ Загружаю ' + file.name + '...';
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      const text = evt.target.result;
-      const rows = parseCSV(text);
-      if (rows.length < 2) {
-        statusEl.textContent = '❌ Файл пустой или не распознан.';
-        return;
+    statusEl.textContent = '⏳ Читаю файл ' + file.name + '...';
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let sheetsData = [];
+      if (bytes[0] === 0x50 && bytes[1] === 0x4B) {
+        sheetsData = await readXlsxNative(bytes);
+      } else {
+        const text = new TextDecoder('utf-8').decode(bytes);
+        sheetsData = [{ name: 'Сеть', rows: parseCSV(text) }];
       }
-      const headers = rows[0].map(h => h.trim().toLowerCase());
-      const idx = name => headers.findIndex(h => h.includes(name));
-      const cNet = idx('сеть'), cStore = idx('магазин'), cCity = idx('город'),
-            cMgr = idx('менеджер'), cBrand = idx('бренд'), cType = idx('тип активности'),
-            cStart = idx('дата начала'), cEnd = idx('дата окончания'),
-            cMech = idx('механика'), cSku = idx('артикул'), cMat = idx('материал'),
-            cQty = idx('кол-во'), cCond = idx('условия периода'),
-            cSrc = idx('источник'), cCom = idx('комментарий'), cId = idx('id');
 
       let parsed = [];
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        const store = cStore >= 0 ? (r[cStore] || '').trim() : '';
-        const type = cType >= 0 ? (r[cType] || '').trim() : '';
-        const brand = cBrand >= 0 ? (r[cBrand] || '').trim() : '';
-        if (!store && !type && !brand) continue;
-        const rawQty = cQty >= 0 ? (r[cQty] || '').trim() : '';
-        parsed.push({
-          network: cNet >= 0 && r[cNet] ? r[cNet].trim() : 'Сеть',
-          store: store,
-          city: cCity >= 0 ? (r[cCity] || '').trim() : '',
-          manager: cMgr >= 0 ? (r[cMgr] || '').trim() : '',
-          brand: brand, type: type,
-          dateStart: normalizeDate(cStart >= 0 ? r[cStart] : ''),
-          dateEnd: normalizeDate(cEnd >= 0 ? r[cEnd] : ''),
-          mechanics: cMech >= 0 ? (r[cMech] || '').trim() : '',
-          sku: cSku >= 0 ? (r[cSku] || '').trim() : '',
-          material: cMat >= 0 ? (r[cMat] || '').trim() : '',
-          qty: rawQty !== '' && !isNaN(Number(rawQty.replace(',', '.'))) ? Number(rawQty.replace(',', '.')) : rawQty,
-          periodCond: cCond >= 0 ? (r[cCond] || '').trim() : '',
-          source: cSrc >= 0 ? (r[cSrc] || '').trim() : '',
-          comment: cCom >= 0 ? (r[cCom] || '').trim() : '',
-          id: cId >= 0 ? (r[cId] || '').trim() : ''
-        });
-      }
+      sheetsData.forEach(sheet => {
+        if (IGNORE_SHEETS.includes(sheet.name.trim().toLowerCase())) return;
+        const rows = sheet.rows;
+        if (!rows || rows.length < 2) return;
+        const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
+        const idx = name => headers.findIndex(h => h.includes(name));
+        const cNet = idx('сеть'), cStore = idx('магазин'), cCity = idx('город'),
+              cMgr = idx('менеджер'), cBrand = idx('бренд'), cType = idx('тип активности'),
+              cStart = idx('дата начала'), cEnd = idx('дата окончания'),
+              cMech = idx('механика'), cSku = idx('артикул'), cMat = idx('материал'),
+              cQty = idx('кол-во'), cCond = idx('условия периода'),
+              cSrc = idx('источник'), cCom = idx('комментарий'), cId = idx('id');
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const store = cStore >= 0 ? String(r[cStore] || '').trim() : '';
+          const type = cType >= 0 ? String(r[cType] || '').trim() : '';
+          const brand = cBrand >= 0 ? String(r[cBrand] || '').trim() : '';
+          if (!store && !type && !brand) continue;
+          const rawQty = cQty >= 0 ? String(r[cQty] || '').trim() : '';
+          parsed.push({
+            network: cNet >= 0 && r[cNet] ? String(r[cNet]).trim() : sheet.name.trim(),
+            store: store,
+            city: cCity >= 0 ? String(r[cCity] || '').trim() : '',
+            manager: cMgr >= 0 ? String(r[cMgr] || '').trim() : '',
+            brand: brand, type: type,
+            dateStart: normalizeDate(cStart >= 0 ? r[cStart] : ''),
+            dateEnd: normalizeDate(cEnd >= 0 ? r[cEnd] : ''),
+            mechanics: cMech >= 0 ? String(r[cMech] || '').trim() : '',
+            sku: cSku >= 0 ? String(r[cSku] || '').trim() : '',
+            material: cMat >= 0 ? String(r[cMat] || '').trim() : '',
+            qty: rawQty !== '' && !isNaN(Number(rawQty.replace(',', '.'))) ? Number(rawQty.replace(',', '.')) : rawQty,
+            periodCond: cCond >= 0 ? String(r[cCond] || '').trim() : '',
+            source: cSrc >= 0 ? String(r[cSrc] || '').trim() : '',
+            comment: cCom >= 0 ? String(r[cCom] || '').trim() : '',
+            id: cId >= 0 ? String(r[cId] || '').trim() : ''
+          });
+        }
+      });
+
       allRecords = parsed;
       const meta = `✅ ${file.name} • Акций: ${allRecords.length}`;
       try {
@@ -205,16 +213,111 @@
       statusEl.textContent = meta;
       activeNetwork = 'ALL';
       initDashboard();
-    };
-    reader.readAsText(file, 'UTF-8');
+    } catch (err) {
+      statusEl.textContent = '❌ Ошибка чтения: ' + err.message;
+    }
     e.target.value = '';
   });
+
+  async function readXlsxNative(bytes) {
+    const files = {};
+    let pos = 0;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    while (pos + 30 < bytes.length) {
+      if (view.getUint32(pos, true) !== 0x04034b50) break;
+      const method = view.getUint16(pos + 8, true);
+      let compSize = view.getUint32(pos + 18, true);
+      const nameLen = view.getUint16(pos + 26, true);
+      const extraLen = view.getUint16(pos + 28, true);
+      const name = new TextDecoder().decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+      const dataStart = pos + 30 + nameLen + extraLen;
+      if (compSize === 0 && (view.getUint16(pos + 6, true) & 8)) {
+        let scan = dataStart;
+        while (scan + 16 < bytes.length) {
+          if (view.getUint32(scan, true) === 0x08074b50) { compSize = view.getUint32(scan + 8, true); break; }
+          scan++;
+        }
+      }
+      const rawData = bytes.subarray(dataStart, dataStart + compSize);
+      if (name.endsWith('.xml') || name.endsWith('.rels')) {
+        if (method === 0) files[name] = new TextDecoder().decode(rawData);
+        else if (method === 8) {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(rawData); writer.close();
+          const out = await new Response(ds.readable).arrayBuffer();
+          files[name] = new TextDecoder().decode(out);
+        }
+      }
+      pos = dataStart + compSize + ((view.getUint16(pos + 6, true) & 8) ? 16 : 0);
+    }
+
+    const parser = new DOMParser();
+    const sharedStrings = [];
+    if (files['xl/sharedStrings.xml']) {
+      const ssDoc = parser.parseFromString(files['xl/sharedStrings.xml'], 'text/xml');
+      ssDoc.querySelectorAll('si').forEach(si => {
+        let t = '';
+        si.querySelectorAll('t').forEach(node => t += node.textContent);
+        sharedStrings.push(t);
+      });
+    }
+
+    const relMap = {};
+    if (files['xl/_rels/workbook.xml.rels']) {
+      const relDoc = parser.parseFromString(files['xl/_rels/workbook.xml.rels'], 'text/xml');
+      relDoc.querySelectorAll('Relationship').forEach(r => {
+        relMap[r.getAttribute('Id')] = 'xl/' + r.getAttribute('Target').replace(/^\/?xl\//, '');
+      });
+    }
+
+    const result = [];
+    if (files['xl/workbook.xml']) {
+      const wbDoc = parser.parseFromString(files['xl/workbook.xml'], 'text/xml');
+      wbDoc.querySelectorAll('sheet').forEach(sh => {
+        const sName = sh.getAttribute('name');
+        const rId = sh.getAttribute('r:id');
+        const path = relMap[rId];
+        if (!path || !files[path] || IGNORE_SHEETS.includes(sName.trim().toLowerCase())) return;
+        const sDoc = parser.parseFromString(files[path], 'text/xml');
+        const rows = [];
+        sDoc.querySelectorAll('row').forEach(rowEl => {
+          const rowArr = [];
+          rowEl.querySelectorAll('c').forEach(c => {
+            const ref = c.getAttribute('r') || '';
+            const colLetters = ref.replace(/[0-9]/g, '');
+            let colIdx = 0;
+            for (let i = 0; i < colLetters.length; i++) colIdx = colIdx * 26 + (colLetters.charCodeAt(i) - 64);
+            colIdx = Math.max(0, colIdx - 1);
+            const t = c.getAttribute('t');
+            let val = '';
+            if (t === 's') {
+              const v = c.querySelector('v');
+              val = v ? (sharedStrings[Number(v.textContent)] || '') : '';
+            } else if (t === 'inlineStr') {
+              c.querySelectorAll('t').forEach(tn => val += tn.textContent);
+            } else {
+              const v = c.querySelector('v');
+              val = v ? v.textContent : '';
+              if (val && /^\d{5}(\.\d+)?$/.test(val) && Number(val) > 40000 && Number(val) < 60000) {
+                const dt = new Date(Math.round((Number(val) - 25569) * 86400 * 1000));
+                val = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+              }
+            }
+            rowArr[colIdx] = val;
+          });
+          if (rowArr.some(x => x !== undefined && x !== '')) rows.push(rowArr);
+        });
+        result.push({ name: sName, rows: rows });
+      });
+    }
+    return result;
+  }
 
   function parseCSV(str) {
     const firstLine = str.split(/\r?\n/)[0] || '';
     const sep = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
-    const arr = [];
-    let quote = false, row = [], col = '';
+    const arr = []; let quote = false, row = [], col = '';
     for (let c = 0; c < str.length; c++) {
       const ch = str[c], next = str[c + 1];
       if (ch === '"' && quote && next === '"') { col += '"'; c++; }
