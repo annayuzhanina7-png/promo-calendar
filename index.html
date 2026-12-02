@@ -3,88 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PUIG — Календарь маркетинговых активностей</title>
+  <title>Календарь маркетинговых активностей</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --primary: #1c1917; --taupe: #c2b5a3; --taupe-dark: #8c7d6b; --taupe-soft: #f0ece6;
-      --bg: #f7f5f2; --card: #ffffff; --text: #292524; --muted: #78716c; --border: #e7e2da;
-      --gwp-bg: #f5efe6; --gwp-text: #7c5e3c; --smp-bg: #eceae6; --smp-text: #44403c;
-      --spr-bg: #f7ebeb; --spr-text: #883a47; --pos-bg: #f0ede8; --pos-text: #57534e;
+      --primary: #111827; --accent: #2563eb; --bg: #f3f4f6; --card: #ffffff;
+      --text: #1f2937; --muted: #6b7280; --border: #e5e7eb;
+      --gwp-bg: #fef3c7; --gwp-text: #92400e;
+      --smp-bg: #dbeafe; --smp-text: #1e40af;
+      --spr-bg: #fce7f3; --spr-text: #9d174d;
+      --pos-bg: #e0e7ff; --pos-text: #3730a3;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
     .container { max-width: 1280px; margin: 0 auto; }
-    .header { background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
-    .brand-header { display: flex; align-items: center; gap: 14px; }
-    .puig-logo-box { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 48px; }
-    .puig-emblem { width: 44px; height: 48px; display: block; }
-    .puig-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 11px; letter-spacing: 0.22em; color: var(--primary); font-weight: 700; margin-top: 3px; text-align: center; }
-    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.25; }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
+    .header {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--primary); }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-light { background: var(--taupe-soft); color: var(--primary); border: 1px solid var(--border); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-light:hover { background: #f9fafb; }
     input[type="file"] { display: none; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); }
+    .tab {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; color: var(--text); transition: 0.15s;
+    }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: var(--taupe-soft); color: var(--primary); }
-    .tab.active .count { background: var(--taupe); color: var(--primary); }
-    .filters { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: rgba(0,0,0,0.08); }
+    .tab.active .count { background: rgba(255,255,255,0.2); }
+    .filters {
+      background: var(--card); border-radius: 14px; padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+    }
     .filter-item { display: flex; flex-direction: column; gap: 4px; }
-    .filter-item label { font-size: 10px; font-weight: 700; color: var(--taupe-dark); text-transform: uppercase; letter-spacing: 0.05em; }
-    select, input[type="text"], input[type="date"] { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fcfbfa; color: var(--text); outline: none; }
+    .filter-item label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    select, input[type="text"], input[type="date"] {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
     .search-wide { grid-column: 1 / -1; }
-    .summary-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--muted); padding: 0 4px;
+    }
     .summary-bar strong { color: var(--primary); }
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .store-title { font-weight: 700; font-size: 15px; color: var(--primary); line-height: 1.25; }
     .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .net-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--taupe-soft); color: var(--primary); white-space: nowrap; }
+    .net-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #f3f4f6; color: #374151; white-space: nowrap; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--pos-bg); color: var(--pos-text); }
-    .badge.gwp { background: var(--gwp-bg); color: var(--gwp-text); border: 1px solid #e6d8c3; }
+    .badge.gwp { background: var(--gwp-bg); color: var(--gwp-text); }
     .badge.samples { background: var(--smp-bg); color: var(--smp-text); }
     .badge.spray { background: var(--spr-bg); color: var(--spr-text); }
-    .brand-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--primary); color: #f5efe6; letter-spacing: 0.03em; }
-    .period-box { font-size: 12px; background: #faf8f5; padding: 8px 11px; border-radius: 8px; border-left: 3px solid var(--taupe-dark); color: var(--text); }
-    .mech-text { font-size: 13px; line-height: 1.45; color: var(--text); white-space: pre-line; }
-    .material-box { background: #faf8f5; border: 1px dashed var(--taupe); border-radius: 8px; padding: 9px 11px; font-size: 12px; }
-    .material-name { font-weight: 600; color: var(--primary); }
+    .brand-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #111827; color: #fff; }
+    .period-box { font-size: 12px; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--accent); color: #334155; }
+    .mech-text { font-size: 13px; line-height: 1.4; color: #1f2937; white-space: pre-line; }
+    .material-box { background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+    .material-name { font-weight: 600; color: #111827; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
-    .photo-link { color: var(--taupe-dark); text-decoration: none; font-weight: 700; font-size: 12px; }
-    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 16px; padding: 32px 20px; text-align: center; color: var(--muted); border: 1px solid var(--border); line-height: 1.5; }
+    .photo-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 12px; }
+    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 14px; padding: 40px 20px; text-align: center; color: var(--muted); }
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
-    <div class="brand-header">
-      <div class="puig-logo-box">
-        <svg class="puig-emblem" viewBox="0 0 100 110" fill="none" xmlns="http://w3.org" aria-label="PUIG">
-          <path d="M50 6C44.5 6 40 10.5 40 16C40 20 42.5 23.5 44.5 27.5C46.5 31.5 45.5 36.5 42 40C38 44 36.5 50 39 55.5C41.5 61 47 64 52.5 63.5C58 63 62 58 63 52.5C64 47 60.5 42 57.5 38.5C55 35.5 54 31.5 55.5 27.5C57.5 23.5 60 20 60 16C60 10.5 55.5 6 50 6ZM50 55C47.2 55 45 52.8 45 50C45 47.2 47.2 45 50 45C52.8 45 55 47.2 55 50C55 52.8 52.8 55 50 55Z" fill="#C2B5A3"/>
-          <path d="M36 21C28 15 17 18 15 26C13 33 19 39 26 37.5C31 36.5 33.5 32 36 35.5C38.5 39 32 46 32 53C32 63.5 40 71 50 71C60 71 68 63.5 68 53C68 46 61.5 39 64 35.5C66.5 32 69 36.5 74 37.5C81 39 87 33 85 26C83 18 72 15 64 21" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M18 38C10 39 6 47 9.5 55C13 62.5 21 62 23.5 55C25 50.5 24.5 45.5 26 52C28 65 37 78 50 78C63 78 72 65 74 52C75.5 45.5 75 50.5 76.5 55C79 62 87 62.5 90.5 55C94 47 90 39 82 38" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M10 57C7 68 14 80 25.5 84.5C35.5 88.5 43 85.5 50 85.5C57 85.5 64.5 88.5 74.5 84.5C86 80 93 68 90 57" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M16 77C22 89.5 34.5 94.5 50 94.5C65.5 94.5 78 89.5 84 77" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M27 92C34.5 99.5 43 102 53 102" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
-          <circle cx="55" cy="102" r="3.8" fill="#C2B5A3"/>
-          <circle cx="31.5" cy="49" r="1.8" fill="#C2B5A3"/>
-        </svg>
-        <div class="puig-wordmark">PUIG</div>
-      </div>
-      <div>
-        <h1>Календарь маркетинговых активностей</h1>
-        <div class="meta" id="statusText">Загрузите обычный Excel-файл (.xlsx) или CSV</div>
-      </div>
+    <div>
+      <h1>Календарь маркетинговых активностей</h1>
+      <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
     </div>
     <div class="btn-group">
-      <label class="btn" for="fileInput">📂 Загрузить Excel (.xlsx)</label>
-      <input type="file" id="fileInput">
+      <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
+      <input type="file" id="excelInput" accept=".xlsx, .xls, .csv">
       <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
     </div>
   </div>
@@ -126,7 +138,7 @@
   <div class="cards-grid" id="cardsContainer">
     <div class="empty-state">
       <h3>Нет загруженных данных</h3>
-      <p>Нажмите <b>«Загрузить Excel (.xlsx)»</b> и выберите ваш файл календаря — приложение само считает листы сетей без интернета.</p>
+      <p>Нажмите кнопку <b>«Загрузить / Обновить Excel»</b> и выберите файл календаря.<br>Приложение объединит листы сетей (Gold Apple, Рив Гош, Лэтуаль) и запомнит их в браузере.</p>
     </div>
   </div>
 </div>
@@ -136,209 +148,70 @@
   const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
 
   window.onload = () => {
-    try {
-      const cached = localStorage.getItem('promoCalendarData');
-      const cachedMeta = localStorage.getItem('promoCalendarMeta');
-      if (cached) {
-        allRecords = JSON.parse(cached);
-        document.getElementById('statusText').textContent = cachedMeta || 'Данные восстановлены из памяти';
-        initDashboard();
-      }
-    } catch (e) {}
+    const cached = localStorage.getItem('promoCalendarData');
+    const cachedMeta = localStorage.getItem('promoCalendarMeta');
+    if (cached) {
+      allRecords = JSON.parse(cached);
+      document.getElementById('statusText').textContent = cachedMeta || 'Данные восстановлены из памяти';
+      initDashboard();
+    }
   };
 
-  document.getElementById('fileInput').addEventListener('change', async function(e) {
+  document.getElementById('excelInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
-    const statusEl = document.getElementById('statusText');
-    statusEl.textContent = '⏳ Читаю файл ' + file.name + '...';
-    try {
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      let sheetsData = [];
-      if (bytes[0] === 0x50 && bytes[1] === 0x4B) {
-        sheetsData = await readXlsxNative(bytes);
-      } else {
-        const text = new TextDecoder('utf-8').decode(bytes);
-        sheetsData = [{ name: 'Сеть', rows: parseCSV(text) }];
-      }
-
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, { type: 'array', cellDates: true });
       let parsed = [];
-      sheetsData.forEach(sheet => {
-        if (IGNORE_SHEETS.includes(sheet.name.trim().toLowerCase())) return;
-        const rows = sheet.rows;
-        if (!rows || rows.length < 2) return;
-        const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
-        const idx = name => headers.findIndex(h => h.includes(name));
-        const cNet = idx('сеть'), cStore = idx('магазин'), cCity = idx('город'),
-              cMgr = idx('менеджер'), cBrand = idx('бренд'), cType = idx('тип активности'),
-              cStart = idx('дата начала'), cEnd = idx('дата окончания'),
-              cMech = idx('механика'), cSku = idx('артикул'), cMat = idx('материал'),
-              cQty = idx('кол-во'), cCond = idx('условия периода'),
-              cSrc = idx('источник'), cCom = idx('комментарий'), cId = idx('id');
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const store = cStore >= 0 ? String(r[cStore] || '').trim() : '';
-          const type = cType >= 0 ? String(r[cType] || '').trim() : '';
-          const brand = cBrand >= 0 ? String(r[cBrand] || '').trim() : '';
-          if (!store && !type && !brand) continue;
-          const rawQty = cQty >= 0 ? String(r[cQty] || '').trim() : '';
+      workbook.SheetNames.forEach(sheetName => {
+        if (IGNORE_SHEETS.includes(sheetName.trim().toLowerCase())) return;
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+        rows.forEach(row => {
+          const clean = {};
+          Object.keys(row).forEach(k => clean[k.trim()] = row[k]);
+          const net = String(clean['Сеть'] || sheetName).trim();
+          const store = String(clean['Магазин'] || '').trim();
+          const type = String(clean['Тип активности'] || '').trim();
+          const brand = String(clean['Бренд'] || '').trim();
+          if (!store && !type && !brand) return;
           parsed.push({
-            network: cNet >= 0 && r[cNet] ? String(r[cNet]).trim() : sheet.name.trim(),
-            store: store,
-            city: cCity >= 0 ? String(r[cCity] || '').trim() : '',
-            manager: cMgr >= 0 ? String(r[cMgr] || '').trim() : '',
+            network: net, store: store,
+            city: String(clean['Город'] || '').trim(),
+            manager: String(clean['Менеджер'] || '').trim(),
             brand: brand, type: type,
-            dateStart: normalizeDate(cStart >= 0 ? r[cStart] : ''),
-            dateEnd: normalizeDate(cEnd >= 0 ? r[cEnd] : ''),
-            mechanics: cMech >= 0 ? String(r[cMech] || '').trim() : '',
-            sku: cSku >= 0 ? String(r[cSku] || '').trim() : '',
-            material: cMat >= 0 ? String(r[cMat] || '').trim() : '',
-            qty: rawQty !== '' && !isNaN(Number(rawQty.replace(',', '.'))) ? Number(rawQty.replace(',', '.')) : rawQty,
-            periodCond: cCond >= 0 ? String(r[cCond] || '').trim() : '',
-            source: cSrc >= 0 ? String(r[cSrc] || '').trim() : '',
-            comment: cCom >= 0 ? String(r[cCom] || '').trim() : '',
-            id: cId >= 0 ? String(r[cId] || '').trim() : ''
+            dateStart: formatExcelDate(clean['Дата начала']),
+            dateEnd: formatExcelDate(clean['Дата окончания']),
+            mechanics: String(clean['Механика / время'] || '').trim(),
+            sku: String(clean['Артикул'] || '').trim(),
+            material: String(clean['Материал / размер'] || '').trim(),
+            qty: clean['Кол-во'] !== '' ? Number(clean['Кол-во']) || clean['Кол-во'] : '',
+            periodCond: String(clean['Условия периода'] || '').trim(),
+            source: String(clean['Источник'] || '').trim(),
+            comment: String(clean['Комментарий'] || '').trim(),
+            id: String(clean['ID активности'] || '').trim()
           });
-        }
+        });
       });
-
       allRecords = parsed;
-      const meta = `✅ ${file.name} • Акций: ${allRecords.length}`;
-      try {
-        localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
-        localStorage.setItem('promoCalendarMeta', meta);
-      } catch (err) {}
-      statusEl.textContent = meta;
+      const meta = `Файл: ${file.name} • Обновлено: ${new Date().toLocaleString('ru-RU')} • Активных строк: ${allRecords.length}`;
+      localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
+      localStorage.setItem('promoCalendarMeta', meta);
+      document.getElementById('statusText').textContent = meta;
       activeNetwork = 'ALL';
       initDashboard();
-    } catch (err) {
-      statusEl.textContent = '❌ Ошибка чтения: ' + err.message;
-    }
-    e.target.value = '';
+    };
+    reader.readAsArrayBuffer(file);
   });
 
-  async function readXlsxNative(bytes) {
-    const files = {};
-    let pos = 0;
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    while (pos + 30 < bytes.length) {
-      if (view.getUint32(pos, true) !== 0x04034b50) break;
-      const method = view.getUint16(pos + 8, true);
-      let compSize = view.getUint32(pos + 18, true);
-      const nameLen = view.getUint16(pos + 26, true);
-      const extraLen = view.getUint16(pos + 28, true);
-      const name = new TextDecoder().decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
-      const dataStart = pos + 30 + nameLen + extraLen;
-      if (compSize === 0 && (view.getUint16(pos + 6, true) & 8)) {
-        let scan = dataStart;
-        while (scan + 16 < bytes.length) {
-          if (view.getUint32(scan, true) === 0x08074b50) { compSize = view.getUint32(scan + 8, true); break; }
-          scan++;
-        }
-      }
-      const rawData = bytes.subarray(dataStart, dataStart + compSize);
-      if (name.endsWith('.xml') || name.endsWith('.rels')) {
-        if (method === 0) files[name] = new TextDecoder().decode(rawData);
-        else if (method === 8) {
-          const ds = new DecompressionStream('deflate-raw');
-          const writer = ds.writable.getWriter();
-          writer.write(rawData); writer.close();
-          const out = await new Response(ds.readable).arrayBuffer();
-          files[name] = new TextDecoder().decode(out);
-        }
-      }
-      pos = dataStart + compSize + ((view.getUint16(pos + 6, true) & 8) ? 16 : 0);
+  function formatExcelDate(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val)) {
+      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
     }
-
-    const parser = new DOMParser();
-    const sharedStrings = [];
-    if (files['xl/sharedStrings.xml']) {
-      const ssDoc = parser.parseFromString(files['xl/sharedStrings.xml'], 'text/xml');
-      ssDoc.querySelectorAll('si').forEach(si => {
-        let t = '';
-        si.querySelectorAll('t').forEach(node => t += node.textContent);
-        sharedStrings.push(t);
-      });
-    }
-
-    const relMap = {};
-    if (files['xl/_rels/workbook.xml.rels']) {
-      const relDoc = parser.parseFromString(files['xl/_rels/workbook.xml.rels'], 'text/xml');
-      relDoc.querySelectorAll('Relationship').forEach(r => {
-        relMap[r.getAttribute('Id')] = 'xl/' + r.getAttribute('Target').replace(/^\/?xl\//, '');
-      });
-    }
-
-    const result = [];
-    if (files['xl/workbook.xml']) {
-      const wbDoc = parser.parseFromString(files['xl/workbook.xml'], 'text/xml');
-      wbDoc.querySelectorAll('sheet').forEach(sh => {
-        const sName = sh.getAttribute('name');
-        const rId = sh.getAttribute('r:id');
-        const path = relMap[rId];
-        if (!path || !files[path] || IGNORE_SHEETS.includes(sName.trim().toLowerCase())) return;
-        const sDoc = parser.parseFromString(files[path], 'text/xml');
-        const rows = [];
-        sDoc.querySelectorAll('row').forEach(rowEl => {
-          const rowArr = [];
-          rowEl.querySelectorAll('c').forEach(c => {
-            const ref = c.getAttribute('r') || '';
-            const colLetters = ref.replace(/[0-9]/g, '');
-            let colIdx = 0;
-            for (let i = 0; i < colLetters.length; i++) colIdx = colIdx * 26 + (colLetters.charCodeAt(i) - 64);
-            colIdx = Math.max(0, colIdx - 1);
-            const t = c.getAttribute('t');
-            let val = '';
-            if (t === 's') {
-              const v = c.querySelector('v');
-              val = v ? (sharedStrings[Number(v.textContent)] || '') : '';
-            } else if (t === 'inlineStr') {
-              c.querySelectorAll('t').forEach(tn => val += tn.textContent);
-            } else {
-              const v = c.querySelector('v');
-              val = v ? v.textContent : '';
-              if (val && /^\d{5}(\.\d+)?$/.test(val) && Number(val) > 40000 && Number(val) < 60000) {
-                const dt = new Date(Math.round((Number(val) - 25569) * 86400 * 1000));
-                val = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
-              }
-            }
-            rowArr[colIdx] = val;
-          });
-          if (rowArr.some(x => x !== undefined && x !== '')) rows.push(rowArr);
-        });
-        result.push({ name: sName, rows: rows });
-      });
-    }
-    return result;
-  }
-
-  function parseCSV(str) {
-    const firstLine = str.split(/\r?\n/)[0] || '';
-    const sep = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
-    const arr = []; let quote = false, row = [], col = '';
-    for (let c = 0; c < str.length; c++) {
-      const ch = str[c], next = str[c + 1];
-      if (ch === '"' && quote && next === '"') { col += '"'; c++; }
-      else if (ch === '"') { quote = !quote; }
-      else if (ch === sep && !quote) { row.push(col); col = ''; }
-      else if ((ch === '\r' || ch === '\n') && !quote) {
-        if (ch === '\r' && next === '\n') c++;
-        row.push(col); arr.push(row); row = []; col = '';
-      } else { col += ch; }
-    }
-    if (col || row.length) { row.push(col); arr.push(row); }
-    return arr;
-  }
-
-  function normalizeDate(val) {
-    const s = String(val || '').trim();
-    if (!s) return '';
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    return s;
+    const str = String(val).trim();
+    return /^\d{4}-\d{2}-\d{2}/.test(str) ? str.slice(0, 10) : str;
   }
 
   function displayDate(iso) {
@@ -349,6 +222,7 @@
     }
     return iso;
   }
+
   function initDashboard() { renderNetworkTabs(); populateDropdowns(); renderCards(); }
 
   function renderNetworkTabs() {
@@ -356,7 +230,7 @@
     allRecords.forEach(r => { if (r.network) counts[r.network] = (counts[r.network] || 0) + 1; });
     const networks = ['ALL', ...Object.keys(counts).filter(k => k !== 'ALL')];
     document.getElementById('networkTabs').innerHTML = networks.map(net => `
-      <button class="tab ${activeNetwork === net ? 'active' : ''}" onclick="selectNetwork('${net.replace(/'/g, "\\'")}')">
+      <button class="tab ${activeNetwork === net ? 'active' : ''}" onclick="selectNetwork('${net.replace(/'/g, "\'")}')">
         ${net === 'ALL' ? 'Все сети' : net}<span class="count">${counts[net] || 0}</span>
       </button>`).join('');
   }
@@ -461,18 +335,18 @@
           </div>
           <div class="period-box">
             <strong>📅 ${periodStr}</strong>
-            ${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#78716c;">${r.periodCond}</div>` : ''}
+            ${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#64748b;">${r.periodCond}</div>` : ''}
           </div>
           ${r.mechanics ? `<div class="mech-text">${r.mechanics}</div>` : ''}
           ${(r.material || r.sku) ? `
             <div class="material-box">
               ${r.material ? `<div class="material-name">🎁 ${r.material}</div>` : ''}
-              ${r.sku ? `<div style="color:#78716c;margin-top:2px;">Арт: ${r.sku}</div>` : ''}
-              ${r.comment ? `<div style="color:#78716c;margin-top:2px;">${r.comment}</div>` : ''}
-            </div>` : (r.comment ? `<div style="font-size:12px;color:#78716c;">${r.comment}</div>` : '')}
+              ${r.sku ? `<div style="color:#6b7280;margin-top:2px;">Арт: ${r.sku}</div>` : ''}
+              ${r.comment ? `<div style="color:#6b7280;margin-top:2px;">${r.comment}</div>` : ''}
+            </div>` : (r.comment ? `<div style="font-size:12px;color:#6b7280;">${r.comment}</div>` : '')}
           <div class="card-footer">
             <span>ID: ${r.id || '—'} ${r.source ? `• ${r.source}` : ''}</span>
-            ${showPhotoBtn ? `<a class="photo-link" href="https://yandex.ru{searchPhotoQuery}" target="_blank">🔍 Фото подарка</a>` : ''}
+            ${showPhotoBtn ? `<a class="photo-link" href="https://yandex.ru/images/search?text=${searchPhotoQuery}" target="_blank">🔍 Фото подарка</a>` : ''}
           </div>
         </div>`;
     }).join('') + (filtered.length > 250 ? `<div class="empty-state">Показаны первые 250 из ${filtered.length} позиций. Уточните фильтр, чтобы увидеть нужные точки.</div>` : '');
