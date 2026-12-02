@@ -1,1 +1,334 @@
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Календарь маркетинговых активностей</h1>
+      <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
+    </div>
+    <div class="btn-group">
+      <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
+      <input type="file" id="excelInput" accept=".xlsx, .xls, .csv">
+      <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="networkTabs"></div>
+
+  <div class="filters">
+    <div class="filter-item search-wide">
+      <label>Быстрый поиск (магазин, подарок, механика, артикул, EAN)</label>
+      <input type="text" id="searchInput" placeholder="Например: СПб Галерея, 65201781, FAME, спреинг..." oninput="renderCards()">
+    </div>
+    <div class="filter-item">
+      <label>Менеджер</label>
+      <select id="managerFilter" onchange="onFilterChange()"><option value="">Все менеджеры</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Город</label>
+      <select id="cityFilter" onchange="onFilterChange()"><option value="">Все города</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Магазин</label>
+      <select id="storeFilter" onchange="renderCards()"><option value="">Все магазины</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Бренд</label>
+      <select id="brandFilter" onchange="renderCards()"><option value="">Все бренды</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Тип активности</label>
+      <select id="typeFilter" onchange="renderCards()"><option value="">Все типы</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Активно на дату</label>
+      <input type="date" id="dateFilter" onchange="renderCards()">
+    </div>
+  </div>
+
+  <div class="summary-bar">
+    <div id="foundCounter">Найдено позиций: <strong>0</strong></div>
+    <div id="qtyCounter">Суммарное кол-во: <strong>0</strong></div>
+  </div>
+
+  <div class="cards-grid" id="cardsContainer">
+    <div class="empty-state">
+      <h3>Нет загруженных данных</h3>
+      <p>Нажмите кнопку <b>«Загрузить / Обновить Excel»</b> и выберите файл календаря.<br>Приложение объединит листы сетей (Gold Apple, Рив Гош, Лэтуаль) и запомнит их в браузере.</p>
+    </div>
+  </div>
+</div>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Календарь маркетинговых активностей</h1>
+      <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
+    </div>
+    <div class="btn-group">
+      <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
+      <input type="file" id="excelInput" accept=".xlsx, .xls, .csv">
+      <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="networkTabs"></div>
+
+  <div class="filters">
+    <div class="filter-item search-wide">
+      <label>Быстрый поиск (магазин, подарок, механика, артикул, EAN)</label>
+      <input type="text" id="searchInput" placeholder="Например: СПб Галерея, 65201781, FAME, спреинг..." oninput="renderCards()">
+    </div>
+    <div class="filter-item">
+      <label>Менеджер</label>
+      <select id="managerFilter" onchange="onFilterChange()"><option value="">Все менеджеры</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Город</label>
+      <select id="cityFilter" onchange="onFilterChange()"><option value="">Все города</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Магазин</label>
+      <select id="storeFilter" onchange="renderCards()"><option value="">Все магазины</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Бренд</label>
+      <select id="brandFilter" onchange="renderCards()"><option value="">Все бренды</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Тип активности</label>
+      <select id="typeFilter" onchange="renderCards()"><option value="">Все типы</option></select>
+    </div>
+    <div class="filter-item">
+      <label>Активно на дату</label>
+      <input type="date" id="dateFilter" onchange="renderCards()">
+    </div>
+  </div>
+
+  <div class="summary-bar">
+    <div id="foundCounter">Найдено позиций: <strong>0</strong></div>
+    <div id="qtyCounter">Суммарное кол-во: <strong>0</strong></div>
+  </div>
+
+  <div class="cards-grid" id="cardsContainer">
+    <div class="empty-state">
+      <h3>Нет загруженных данных</h3>
+      <p>Нажмите кнопку <b>«Загрузить / Обновить Excel»</b> и выберите файл календаря.<br>Приложение объединит листы сетей (Gold Apple, Рив Гош, Лэтуаль) и запомнит их в браузере.</p>
+    </div>
+  </div>
+</div>
+<script>
+  let allRecords = [];
+  let activeNetwork = 'ALL';
+  const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
+
+  window.onload = () => {
+    const cached = localStorage.getItem('promoCalendarData');
+    const cachedMeta = localStorage.getItem('promoCalendarMeta');
+    if (cached) {
+      allRecords = JSON.parse(cached);
+      document.getElementById('statusText').textContent = cachedMeta || 'Данные восстановлены из памяти';
+      initDashboard();
+    }
+  };
+
+  document.getElementById('excelInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+      let parsed = [];
+      workbook.SheetNames.forEach(sheetName => {
+        if (IGNORE_SHEETS.includes(sheetName.trim().toLowerCase())) return;
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+        rows.forEach(row => {
+          const clean = {};
+          Object.keys(row).forEach(k => clean[k.trim()] = row[k]);
+          const net = String(clean['Сеть'] || sheetName).trim();
+          const store = String(clean['Магазин'] || '').trim();
+          const type = String(clean['Тип активности'] || '').trim();
+          const brand = String(clean['Бренд'] || '').trim();
+          if (!store && !type && !brand) return;
+          parsed.push({
+            network: net, store: store,
+            city: String(clean['Город'] || '').trim(),
+            manager: String(clean['Менеджер'] || '').trim(),
+            brand: brand, type: type,
+            dateStart: formatExcelDate(clean['Дата начала']),
+            dateEnd: formatExcelDate(clean['Дата окончания']),
+            mechanics: String(clean['Механика / время'] || '').trim(),
+            sku: String(clean['Артикул'] || '').trim(),
+            material: String(clean['Материал / размер'] || '').trim(),
+            qty: clean['Кол-во'] !== '' ? Number(clean['Кол-во']) || clean['Кол-во'] : '',
+            periodCond: String(clean['Условия периода'] || '').trim(),
+            source: String(clean['Источник'] || '').trim(),
+            comment: String(clean['Комментарий'] || '').trim(),
+            id: String(clean['ID активности'] || '').trim()
+          });
+        });
+      });
+      allRecords = parsed;
+      const meta = `Файл: ${file.name} • Обновлено: ${new Date().toLocaleString('ru-RU')} • Активных строк: ${allRecords.length}`;
+      localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
+      localStorage.setItem('promoCalendarMeta', meta);
+      document.getElementById('statusText').textContent = meta;
+      activeNetwork = 'ALL';
+      initDashboard();
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  function formatExcelDate(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val)) {
+      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    }
+    const str = String(val).trim();
+    return /^\d{4}-\d{2}-\d{2}/.test(str) ? str.slice(0, 10) : str;
+  }
+
+  function displayDate(iso) {
+    if (!iso) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+    return iso;
+  }
+
+  function initDashboard() {
+    renderNetworkTabs();
+    populateDropdowns();
+    renderCards();
+  }
+
+  function renderNetworkTabs() {
+    const counts = { ALL: allRecords.length };
+    allRecords.forEach(r => { if (r.network) counts[r.network] = (counts[r.network] || 0) + 1; });
+    const networks = ['ALL', ...Object.keys(counts).filter(k => k !== 'ALL')];
+    document.getElementById('networkTabs').innerHTML = networks.map(net => `
+      <button class="tab ${activeNetwork === net ? 'active' : ''}" onclick="selectNetwork('${net.replace(/'/g, "\\'")}')">
+        ${net === 'ALL' ? 'Все сети' : net}<span class="count">${counts[net] || 0}</span>
+      </button>`).join('');
+  }
+
+  function selectNetwork(net) {
+    activeNetwork = net;
+    renderNetworkTabs();
+    populateDropdowns();
+    renderCards();
+  }
+
+  function getNetworkScopedRecords() {
+    return activeNetwork === 'ALL' ? allRecords : allRecords.filter(r => r.network === activeNetwork);
+  }
+
+  function populateDropdowns() {
+    const base = getNetworkScopedRecords();
+    fillSelect('managerFilter', base.map(r => r.manager), 'Все менеджеры');
+    fillSelect('cityFilter', base.map(r => r.city && r.city !== '0' ? r.city : ''), 'Все города');
+    fillSelect('storeFilter', base.map(r => r.store), 'Все магазины');
+    fillSelect('brandFilter', base.map(r => r.brand), 'Все бренды');
+    fillSelect('typeFilter', base.map(r => r.type), 'Все типы');
+  }
+
+  function onFilterChange() {
+    const base = getNetworkScopedRecords();
+    const mgr = document.getElementById('managerFilter').value;
+    const city = document.getElementById('cityFilter').value;
+    fillSelect('storeFilter', base.filter(r => (!mgr || r.manager === mgr) && (!city || r.city === city)).map(r => r.store), 'Все магазины');
+    renderCards();
+  }
+
+  function fillSelect(id, values, placeholder) {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+    el.innerHTML = `<option value="">${placeholder}</option>` + unique.map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`).join('');
+    if (unique.includes(prev)) el.value = prev;
+  }
+
+  function resetFilters() {
+    ['searchInput', 'managerFilter', 'cityFilter', 'storeFilter', 'brandFilter', 'typeFilter', 'dateFilter'].forEach(id => document.getElementById(id).value = '');
+    populateDropdowns();
+    renderCards();
+  }
+
+  function getBadgeClass(type) {
+    const t = type.toUpperCase();
+    if (t.includes('GWP')) return 'gwp';
+    if (t.includes('SAMPLE')) return 'samples';
+    if (t.includes('СПРЕИНГ')) return 'spray';
+    return '';
+  }
+
+  function renderCards() {
+    const container = document.getElementById('cardsContainer');
+    if (!allRecords.length) return;
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const mgr = document.getElementById('managerFilter').value;
+    const city = document.getElementById('cityFilter').value;
+    const store = document.getElementById('storeFilter').value;
+    const brand = document.getElementById('brandFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const targetDate = document.getElementById('dateFilter').value;
+
+    const filtered = getNetworkScopedRecords().filter(r => {
+      if (mgr && r.manager !== mgr) return false;
+      if (city && r.city !== city) return false;
+      if (store && r.store !== store) return false;
+      if (brand && r.brand !== brand) return false;
+      if (type && r.type !== type) return false;
+      if (targetDate) {
+        if (r.dateStart && targetDate < r.dateStart) return false;
+        if (r.dateEnd && targetDate > r.dateEnd) return false;
+        if (!r.dateStart && !r.dateEnd) return false;
+      }
+      if (q) {
+        const hay = `${r.store} ${r.city} ${r.manager} ${r.brand} ${r.type} ${r.mechanics} ${r.sku} ${r.material} ${r.comment} ${r.id}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('foundCounter').innerHTML = `Найдено позиций: <strong>${filtered.length}</strong>`;
+    const totalQty = filtered.reduce((acc, r) => acc + (typeof r.qty === 'number' ? r.qty : 0), 0);
+    document.getElementById('qtyCounter').innerHTML = `Суммарное кол-во: <strong>${totalQty.toLocaleString('ru-RU')}</strong>`;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state">По выбранным фильтрам акций не найдено.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.slice(0, 250).map(r => {
+      const periodStr = (r.dateStart || r.dateEnd) ? `${displayDate(r.dateStart) || '...'} — ${displayDate(r.dateEnd) || '...'}` : (r.periodCond || 'Период не указан');
+      const searchPhotoQuery = encodeURIComponent(`${r.brand} ${r.material}`);
+      const showPhotoBtn = (r.type.toUpperCase().includes('GWP') || r.type.toUpperCase().includes('SAMPLE')) && r.material;
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="store-title">${r.store || 'Без названия ТТ'}</div>
+              <div class="store-sub">${[r.city && r.city !== '0' ? r.city : '', r.manager].filter(Boolean).join(' • ')}</div>
+            </div>
+            <span class="net-pill">${r.network}</span>
+          </div>
+          <div class="badges">
+            ${r.brand ? `<span class="brand-tag">${r.brand}</span>` : ''}
+            ${r.type ? `<span class="badge ${getBadgeClass(r.type)}">${r.type}</span>` : ''}
+            ${r.qty !== '' ? `<span class="net-pill">Кол-во: ${r.qty}</span>` : ''}
+          </div>
+          <div class="period-box">
+            <strong>📅 ${periodStr}</strong>
+            ${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#64748b;">${r.periodCond}</div>` : ''}
+          </div>
+          ${r.mechanics ? `<div class="mech-text">${r.mechanics}</div>` : ''}
+          ${(r.material || r.sku) ? `
+            <div class="material-box">
+              ${r.material ? `<div class="material-name">🎁 ${r.material}</div>` : ''}
+              ${r.sku ? `<div style="color:#6b7280;margin-top:2px;">Арт: ${r.sku}</div>` : ''}
+              ${r.comment ? `<div style="color:#6b7280;margin-top:2px;">${r.comment}</div>` : ''}
+            </div>` : (r.comment ? `<div style="font-size:12px;color:#6b7280;">${r.comment}</div>` : '')}
+          <div class="card-footer">
 
