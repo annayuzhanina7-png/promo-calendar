@@ -3,62 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Календарь маркетинговых активностей</title>
-  <script src="https://sheetjs.com"></script>
+  <title>PUIG — Календарь маркетинговых активностей</title>
+  <script src="https://jsdelivr.net"></script>
   <script>
     if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://cloudflare.com"><\/script>');
+      document.write('<script src="https://unpkg.com"><\/script>');
     }
   </script>
   <style>
     :root {
-      --primary: #111827; --accent: #2563eb; --bg: #f3f4f6; --card: #ffffff;
-      --text: #1f2937; --muted: #6b7280; --border: #e5e7eb;
-      --gwp-bg: #fef3c7; --gwp-text: #92400e; --smp-bg: #dbeafe; --smp-text: #1e40af;
-      --spr-bg: #fce7f3; --spr-text: #9d174d; --pos-bg: #e0e7ff; --pos-text: #3730a3;
+      --primary: #1c1917;
+      --taupe: #c2b5a3;
+      --taupe-dark: #8c7d6b;
+      --taupe-soft: #f0ece6;
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --text: #292524;
+      --muted: #78716c;
+      --border: #e7e2da;
+      --gwp-bg: #f5efe6; --gwp-text: #7c5e3c;
+      --smp-bg: #eceae6; --smp-text: #44403c;
+      --spr-bg: #f7ebeb; --spr-text: #883a47;
+      --pos-bg: #f0ede8; --pos-text: #57534e;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
     .container { max-width: 1280px; margin: 0 auto; }
-    .header { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .header h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--primary); }
+    .header {
+      background: var(--card); border-radius: 16px; padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
+      margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .brand-header { display: flex; align-items: center; gap: 14px; }
+    .puig-emblem { width: 44px; height: 52px; flex-shrink: 0; }
+    .puig-wordmark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px; letter-spacing: 0.28em; color: var(--taupe-dark);
+      font-weight: 700; text-transform: uppercase; margin-bottom: 2px;
+    }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.2; }
     .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 15px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:hover { background: #332e2b; }
+    .btn-light { background: var(--taupe-soft); color: var(--primary); border: 1px solid var(--border); }
     input[type="file"] { display: none; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); }
+    .tab {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; color: var(--text); transition: 0.15s;
+    }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: rgba(0,0,0,0.08); }
-    .tab.active .count { background: rgba(255,255,255,0.2); }
-    .filters { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: var(--taupe-soft); color: var(--primary); }
+    .tab.active .count { background: var(--taupe); color: var(--primary); }
+    .filters {
+      background: var(--card); border-radius: 16px; padding: 14px;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
+      margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+    }
     .filter-item { display: flex; flex-direction: column; gap: 4px; }
-    .filter-item label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-    select, input[type="text"], input[type="date"] { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; color: var(--text); }
+    .filter-item label { font-size: 10px; font-weight: 700; color: var(--taupe-dark); text-transform: uppercase; letter-spacing: 0.05em; }
+    select, input[type="text"], input[type="date"] {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; background: #fcfbfa; color: var(--text); outline: none;
+    }
+    select:focus, input:focus { border-color: var(--taupe-dark); background: #fff; }
     .search-wide { grid-column: 1 / -1; }
     .summary-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--muted); padding: 0 4px; }
     .summary-bar strong { color: var(--primary); }
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
-    .card { background: var(--card); border-radius: 14px; padding: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .store-title { font-weight: 700; font-size: 15px; color: var(--primary); line-height: 1.25; }
     .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .net-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #f3f4f6; color: #374151; white-space: nowrap; }
+    .net-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--taupe-soft); color: var(--primary); white-space: nowrap; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--pos-bg); color: var(--pos-text); }
-    .badge.gwp { background: var(--gwp-bg); color: var(--gwp-text); }
+    .badge.gwp { background: var(--gwp-bg); color: var(--gwp-text); border: 1px solid #e6d8c3; }
     .badge.samples { background: var(--smp-bg); color: var(--smp-text); }
     .badge.spray { background: var(--spr-bg); color: var(--spr-text); }
-    .brand-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #111827; color: #fff; }
-    .period-box { font-size: 12px; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--accent); color: #334155; }
-    .mech-text { font-size: 13px; line-height: 1.4; color: #1f2937; white-space: pre-line; }
-    .material-box { background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
-    .material-name { font-weight: 600; color: #111827; }
+    .brand-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--primary); color: #f5efe6; letter-spacing: 0.03em; }
+    .period-box { font-size: 12px; background: #faf8f5; padding: 8px 11px; border-radius: 8px; border-left: 3px solid var(--taupe-dark); color: var(--text); }
+    .mech-text { font-size: 13px; line-height: 1.45; color: var(--text); white-space: pre-line; }
+    .material-box { background: #faf8f5; border: 1px dashed var(--taupe); border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+    .material-name { font-weight: 600; color: var(--primary); }
     .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
-    .photo-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 12px; }
-    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 14px; padding: 40px 20px; text-align: center; color: var(--muted); }
+    .photo-link { color: var(--taupe-dark); text-decoration: none; font-weight: 700; font-size: 12px; }
+    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 16px; padding: 40px 20px; text-align: center; color: var(--muted); border: 1px solid var(--border); }
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
@@ -66,9 +107,22 @@
 <body>
 <div class="container">
   <div class="header">
-    <div>
-      <h1>Календарь маркетинговых активностей</h1>
-      <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
+    <div class="brand-header">
+      <svg class="puig-emblem" viewBox="0 0 120 140" fill="none" xmlns="http://w3.org" aria-label="PUIG">
+        <path d="M60 8C53 8 48 13 48 20C48 25 51 29 53 34C55 39 54 45 50 49C45 54 43 61 46 68C49 75 56 79 63 78C70 77 75 71 76 64C77 57 73 51 69 47C66 43 65 38 67 33C69 28 72 25 72 20C72 13 67 8 60 8ZM60 68C56.5 68 53.5 65 53.5 61.5C53.5 58 56.5 55 60 55C63.5 55 66.5 58 66.5 61.5C66.5 65 63.5 68 60 68Z" fill="#C2B5A3"/>
+        <path d="M44 26C35 19 22 22 19 32C16 41 23 48 31 46C37 44 40 39 43 43C46 47 38 56 38 64C38 77 48 86 60 86C72 86 82 77 82 64C82 55 75 47 78 43C81 39 84 44 90 46C98 48 105 41 102 32C99 22 86 19 77 26" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M23 46C13 47 8 57 12 67C16 76 26 75 29 67C31 61 30 55 32 63C34 79 45 94 60 94C75 94 86 79 88 63C90 55 89 61 91 67C94 75 104 76 108 67C112 57 107 47 97 46" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M13 69C9 82 17 97 31 102C43 107 52 103 60 103C68 103 77 107 89 102C103 97 111 82 107 69" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M20 93C27 108 42 114 60 114C78 114 93 108 100 93" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M33 111C42 120 52 123 64 123" stroke="#C2B5A3" stroke-width="4.2" stroke-linecap="round"/>
+        <circle cx="66" cy="123" r="4.5" fill="#C2B5A3"/>
+        <circle cx="38" cy="59" r="2.2" fill="#C2B5A3"/>
+      </svg>
+      <div>
+        <div class="puig-wordmark">PUIG</div>
+        <h1>Календарь маркетинговых активностей</h1>
+        <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
+      </div>
     </div>
     <div class="btn-group">
       <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
@@ -149,7 +203,7 @@
 
     const reader = new FileReader();
     reader.onerror = function() {
-      statusEl.textContent = '❌ Не удалось открыть файл на устройстве. Сохраните его в «Файлы» и попробуйте снова.';
+      statusEl.textContent = '❌ Не удалось открыть файл. Сохраните его в «Файлы» и попробуйте снова.';
     };
     reader.onload = function(evt) {
       setTimeout(() => {
@@ -335,15 +389,15 @@
           </div>
           <div class="period-box">
             <strong>📅 ${periodStr}</strong>
-            ${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#64748b;">${r.periodCond}</div>` : ''}
+            ${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#78716c;">${r.periodCond}</div>` : ''}
           </div>
           ${r.mechanics ? `<div class="mech-text">${r.mechanics}</div>` : ''}
           ${(r.material || r.sku) ? `
             <div class="material-box">
               ${r.material ? `<div class="material-name">🎁 ${r.material}</div>` : ''}
-              ${r.sku ? `<div style="color:#6b7280;margin-top:2px;">Арт: ${r.sku}</div>` : ''}
-              ${r.comment ? `<div style="color:#6b7280;margin-top:2px;">${r.comment}</div>` : ''}
-            </div>` : (r.comment ? `<div style="font-size:12px;color:#6b7280;">${r.comment}</div>` : '')}
+              ${r.sku ? `<div style="color:#78716c;margin-top:2px;">Арт: ${r.sku}</div>` : ''}
+              ${r.comment ? `<div style="color:#78716c;margin-top:2px;">${r.comment}</div>` : ''}
+            </div>` : (r.comment ? `<div style="font-size:12px;color:#78716c;">${r.comment}</div>` : '')}
           <div class="card-footer">
             <span>ID: ${r.id || '—'} ${r.source ? `• ${r.source}` : ''}</span>
             ${showPhotoBtn ? `<a class="photo-link" href="https://yandex.ru{searchPhotoQuery}" target="_blank">🔍 Фото подарка</a>` : ''}
@@ -354,3 +408,4 @@
 </script>
 </body>
 </html>
+
