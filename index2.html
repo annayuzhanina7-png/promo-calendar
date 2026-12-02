@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PUIG — Календарь маркетинговых активностей</title>
+  <style>
+    :root { --primary: #1c1917; --taupe: #c2b5a3; --taupe-dark: #8c7d6b; --taupe-soft: #f0ece6; --bg: #f7f5f2; --card: #ffffff; --text: #292524; --muted: #78716c; --border: #e7e2da; --gwp-bg: #f5efe6; --gwp-text: #7c5e3c; --smp-bg: #eceae6; --smp-text: #44403c; --spr-bg: #f7ebeb; --spr-text: #883a47; --pos-bg: #f0ede8; --pos-text: #57534e; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .header { background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .brand-header { display: flex; align-items: center; gap: 14px; }
+    .puig-logo-box { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 48px; }
+    .puig-emblem { width: 44px; height: 48px; display: block; }
+    .puig-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 11px; letter-spacing: 0.22em; color: var(--primary); font-weight: 700; margin-top: 3px; text-align: center; }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.25; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-light { background: var(--taupe-soft); color: var(--primary); border: 1px solid var(--border); }
+    input[type="file"] { display: none; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: var(--taupe-soft); color: var(--primary); }
+    .tab.active .count { background: var(--taupe); color: var(--primary); }
+    .filters { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .filter-item { display: flex; flex-direction: column; gap: 4px; }
+    .filter-item label { font-size: 10px; font-weight: 700; color: var(--taupe-dark); text-transform: uppercase; letter-spacing: 0.05em; }
+    select, input[type="text"], input[type="date"] { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fcfbfa; color: var(--text); outline: none; }
+    .search-wide { grid-column: 1 / -1; }
+    .summary-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+    .summary-bar strong { color: var(--primary); }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .store-title { font-weight: 700; font-size: 15px; color: var(--primary); line-height: 1.25; }
+    .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .net-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--taupe-soft); color: var(--primary); white-space: nowrap; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--pos-bg); color: var(--pos-text); }
+    .badge.gwp { background: var(--gwp-bg); color: var(--gwp-text); border: 1px solid #e6d8c3; }
+    .badge.samples { background: var(--smp-bg); color: var(--smp-text); }
+    .badge.spray { background: var(--spr-bg); color: var(--spr-text); }
+    .brand-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--primary); color: #f5efe6; letter-spacing: 0.03em; }
+    .period-box { font-size: 12px; background: #faf8f5; padding: 8px 11px; border-radius: 8px; border-left: 3px solid var(--taupe-dark); color: var(--text); }
+    .mech-text { font-size: 13px; line-height: 1.45; color: var(--text); white-space: pre-line; }
+    .material-box { background: #faf8f5; border: 1px dashed var(--taupe); border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+    .material-name { font-weight: 600; color: var(--primary); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .photo-link { color: var(--taupe-dark); text-decoration: none; font-weight: 700; font-size: 12px; }
+    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 16px; padding: 32px 20px; text-align: center; color: var(--muted); border: 1px solid var(--border); line-height: 1.5; }
+    @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand-header">
+      <div class="puig-logo-box">
+        <svg class="puig-emblem" viewBox="0 0 100 110" fill="none" xmlns="http://w3.org" aria-label="PUIG">
+          <path d="M50 6C44.5 6 40 10.5 40 16C40 20 42.5 23.5 44.5 27.5C46.5 31.5 45.5 36.5 42 40C38 44 36.5 50 39 55.5C41.5 61 47 64 52.5 63.5C58 63 62 58 63 52.5C64 47 60.5 42 57.5 38.5C55 35.5 54 31.5 55.5 27.5C57.5 23.5 60 20 60 16C60 10.5 55.5 6 50 6ZM50 55C47.2 55 45 52.8 45 50C45 47.2 47.2 45 50 45C52.8 45 55 47.2 55 50C55 52.8 52.8 55 50 55Z" fill="#C2B5A3"/>
+          <path d="M36 21C28 15 17 18 15 26C13 33 19 39 26 37.5C31 36.5 33.5 32 36 35.5C38.5 39 32 46 32 53C32 63.5 40 71 50 71C60 71 68 63.5 68 53C68 46 61.5 39 64 35.5C66.5 32 69 36.5 74 37.5C81 39 87 33 85 26C83 18 72 15 64 21" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M18 38C10 39 6 47 9.5 55C13 62.5 21 62 23.5 55C25 50.5 24.5 45.5 26 52C28 65 37 78 50 78C63 78 72 65 74 52C75.5 45.5 75 50.5 76.5 55C79 62 87 62.5 90.5 55C94 47 90 39 82 38" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M10 57C7 68 14 80 25.5 84.5C35.5 88.5 43 85.5 50 85.5C57 85.5 64.5 88.5 74.5 84.5C86 80 93 68 90 57" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M16 77C22 89.5 34.5 94.5 50 94.5C65.5 94.5 78 89.5 84 77" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M27 92C34.5 99.5 43 102 53 102" stroke="#C2B5A3" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="55" cy="102" r="3.8" fill="#C2B5A3"/>
+          <circle cx="31.5" cy="49" r="1.8" fill="#C2B5A3"/>
+        </svg>
+        <div class="puig-wordmark">PUIG</div>
+      </div>
+      <div>
+        <h1>Календарь маркетинговых активностей</h1>
+        <div class="meta" id="statusText">Проверяю актуальный календарь...</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <label class="btn" for="fileInput">📂 Загрузить Excel (.xlsx)</label>
+      <input type="file" id="fileInput">
+      <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
+    </div>
+  </div>
+  <div class="tabs" id="networkTabs"></div>
+  <div class="filters">
+    <div class="filter-item search-wide"><label>Быстрый поиск (магазин, подарок, механика, артикул, EAN)</label><input type="text" id="searchInput" placeholder="Например: СПб Галерея, 65201781, FAME, спреинг..." oninput="renderCards()"></div>
+    <div class="filter-item"><label>Менеджер</label><select id="managerFilter" onchange="onFilterChange()"><option value="">Все менеджеры</option></select></div>
+    <div class="filter-item"><label>Город</label><select id="cityFilter" onchange="onFilterChange()"><option value="">Все города</option></select></div>
+    <div class="filter-item"><label>Магазин</label><select id="storeFilter" onchange="renderCards()"><option value="">Все магазины</option></select></div>
+    <div class="filter-item"><label>Бренд</label><select id="brandFilter" onchange="renderCards()"><option value="">Все бренды</option></select></div>
+    <div class="filter-item"><label>Тип активности</label><select id="typeFilter" onchange="renderCards()"><option value="">Все типы</option></select></div>
+    <div class="filter-item"><label>Активно на дату</label><input type="date" id="dateFilter" onchange="renderCards()"></div>
+  </div>
+  <div class="summary-bar"><div id="foundCounter">Найдено позиций: <strong>0</strong></div><div id="qtyCounter">Суммарное кол-во: <strong>0</strong></div></div>
+  <div class="cards-grid" id="cardsContainer"><div class="empty-state"><h3>Загрузка данных...</h3><p>Разместите файл <b>data.xlsx</b> на хостинге или загрузите ваш Excel вручную кнопкой выше.</p></div></div>
+</div>
+<script>
+  let allRecords = [];
+  let activeNetwork = 'ALL';
+  const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
+
+  window.onload = async () => {
+    const statusEl = document.getElementById('statusText');
+    try {
+      const cached = localStorage.getItem('promoCalendarData');
+      const cachedMeta = localStorage.getItem('promoCalendarMeta');
+      if (cached) { allRecords = JSON.parse(cached); statusEl.textContent = cachedMeta || 'Данные из памяти'; initDashboard(); }
+    } catch (e) {}
+    try {
+      const res = await fetch('./data.xlsx?v=' + Date.now());
+      if (res.ok) { await processBuffer(await res.arrayBuffer(), 'data.xlsx', statusEl, true); }
+      else if (!allRecords.length) { statusEl.textContent = 'Загрузите файл Excel (.xlsx) или разместите data.xlsx на хостинге'; }
+    } catch (e) { if (!allRecords.length) statusEl.textContent = 'Загрузите файл Excel (.xlsx) кнопкой выше'; }
+  };
+
+  document.getElementById('fileInput').addEventListener('change', async function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const statusEl = document.getElementById('statusText');
+    statusEl.textContent = '⏳ Читаю файл ' + file.name + '...';
+    try { await processBuffer(await file.arrayBuffer(), file.name, statusEl, false); }
+    catch (err) { statusEl.textContent = '❌ Ошибка: ' + err.message; }
+    e.target.value = '';
+  });
+
+  async function processBuffer(buf, fileName, statusEl, isAuto) {
+    const bytes = new Uint8Array(buf);
+    let sheetsData = [];
+    if (bytes[0] === 0xD0 && bytes[1] === 0xCF) { statusEl.textContent = '⚠️ Файл в старом формате .xls. Пересохраните его как .xlsx.'; return; }
+    if (bytes[0] === 0x50 && bytes[1] === 0x4B) {
+      if (typeof DecompressionStream === 'undefined') { statusEl.textContent = '⚠️ Обновите браузер или сохраните файл как CSV UTF-8.'; return; }
+      sheetsData = await readXlsxNative(bytes);
+    } else {
+      let text = new TextDecoder('utf-8').decode(bytes);
+      if (text.includes('\uFFFD')) text = new TextDecoder('windows-1251').decode(bytes);
+      sheetsData = [{ name: 'Сеть', rows: parseCSV(text) }];
+    }
+    let parsed = [];
+    sheetsData.forEach(sheet => {
+      if (IGNORE_SHEETS.includes(sheet.name.trim().toLowerCase())) return;
+      const rows = sheet.rows; if (!rows || rows.length < 2) return;
+      const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
+      const idx = name => headers.findIndex(h => h.includes(name));
+      const cNet = idx('сеть'), cStore = idx('магазин'), cCity = idx('город'), cMgr = idx('менеджер'), cBrand = idx('бренд'), cType = idx('тип активности'), cStart = idx('дата начала'), cEnd = idx('дата окончания'), cMech = idx('механика'), cSku = idx('артикул'), cMat = idx('материал'), cQty = idx('кол-во'), cCond = idx('условия периода'), cSrc = idx('источник'), cCom = idx('комментарий'), cId = idx('id');
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const store = cStore >= 0 ? String(r[cStore] || '').trim() : '', type = cType >= 0 ? String(r[cType] || '').trim() : '', brand = cBrand >= 0 ? String(r[cBrand] || '').trim() : '';
+        if (!store && !type && !brand) continue;
+        const rawQty = cQty >= 0 ? String(r[cQty] || '').trim() : '';
+        parsed.push({
+          network: cNet >= 0 && r[cNet] ? String(r[cNet]).trim() : sheet.name.trim(), store,
+          city: cCity >= 0 ? String(r[cCity] || '').trim() : '', manager: cMgr >= 0 ? String(r[cMgr] || '').trim() : '', brand, type,
+          dateStart: normalizeDate(cStart >= 0 ? r[cStart] : ''), dateEnd: normalizeDate(cEnd >= 0 ? r[cEnd] : ''),
+          mechanics: cMech >= 0 ? String(r[cMech] || '').trim() : '', sku: cSku >= 0 ? String(r[cSku] || '').trim() : '', material: cMat >= 0 ? String(r[cMat] || '').trim() : '',
+          qty: rawQty !== '' && !isNaN(Number(rawQty.replace(',', '.'))) ? Number(rawQty.replace(',', '.')) : rawQty,
+          periodCond: cCond >= 0 ? String(r[cCond] || '').trim() : '', source: cSrc >= 0 ? String(r[cSrc] || '').trim() : '', comment: cCom >= 0 ? String(r[cCom] || '').trim() : '', id: cId >= 0 ? String(r[cId] || '').trim() : ''
+        });
+      }
+    });
+    if (parsed.length || !isAuto) {
+      allRecords = parsed;
+      const meta = isAuto ? `✅ Актуальный календарь • Акций: ${allRecords.length}` : `✅ ${fileName} • Акций: ${allRecords.length}`;
+      try { localStorage.setItem('promoCalendarData', JSON.stringify(allRecords)); localStorage.setItem('promoCalendarMeta', meta); } catch (err) {}
+      statusEl.textContent = meta; activeNetwork = 'ALL'; initDashboard();
+    }
+  }
+  async function readXlsxNative(bytes) {
+    const files = {}; let pos = 0;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    while (pos + 30 < bytes.length) {
+      const sig = view.getUint32(pos, true);
+      if (sig === 0x02014b50 || sig === 0x06054b50) break;
+      if (sig !== 0x04034b50) { pos++; continue; }
+      const flags = view.getUint16(pos + 6, true), method = view.getUint16(pos + 8, true);
+      let compSize = view.getUint32(pos + 18, true);
+      const nameLen = view.getUint16(pos + 26, true), extraLen = view.getUint16(pos + 28, true);
+      const name = new TextDecoder().decode(bytes.subarray(pos + 30, pos + 30 + nameLen)).replace(/^\/+/, '');
+      const dataStart = pos + 30 + nameLen + extraLen;
+      if (compSize === 0 && (flags & 8)) {
+        let scan = dataStart;
+        while (scan + 16 < bytes.length) { if (view.getUint32(scan, true) === 0x08074b50) { compSize = view.getUint32(scan + 8, true); break; } scan++; }
+      }
+      const rawData = bytes.subarray(dataStart, dataStart + compSize);
+      if (name.endsWith('.xml') || name.endsWith('.rels')) {
+        if (method === 0) files[name] = new TextDecoder().decode(rawData);
+        else if (method === 8) {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter(); writer.write(rawData); writer.close();
+          files[name] = new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+        }
+      }
+      pos = dataStart + compSize + ((flags & 8) ? 16 : 0);
+    }
+    const parser = new DOMParser(), sharedStrings = [];
+    if (files['xl/sharedStrings.xml']) {
+      parser.parseFromString(files['xl/sharedStrings.xml'], 'text/xml').querySelectorAll('si').forEach(si => {
+        let t = ''; si.querySelectorAll('t').forEach(n => t += n.textContent); sharedStrings.push(t);
+      });
+    }
+    const relMap = {};
+    if (files['xl/_rels/workbook.xml.rels']) {
+      parser.parseFromString(files['xl/_rels/workbook.xml.rels'], 'text/xml').querySelectorAll('Relationship').forEach(r => {
+        let target = (r.getAttribute('Target') || '').replace(/^\/+/, '');
+        if (!target.startsWith('xl/')) target = 'xl/' + target;
+        relMap[r.getAttribute('Id')] = target;
+      });
+    }
+    const result = [];
+    if (files['xl/workbook.xml']) {
+      parser.parseFromString(files['xl/workbook.xml'], 'text/xml').querySelectorAll('sheet').forEach(sh => {
+        const sName = sh.getAttribute('name') || '', path = relMap[sh.getAttribute('r:id') || sh.getAttribute('id')];
+        if (!path || !files[path] || IGNORE_SHEETS.includes(sName.trim().toLowerCase())) return;
+        const rows = [];
+        parser.parseFromString(files[path], 'text/xml').querySelectorAll('row').forEach(rowEl => {
+          const rowArr = [];
+          rowEl.querySelectorAll('c').forEach(c => {
+            const colLetters = (c.getAttribute('r') || '').replace(/[0-9]/g, '');
+            let colIdx = 0;
+            for (let i = 0; i < colLetters.length; i++) colIdx = colIdx * 26 + (colLetters.charCodeAt(i) - 64);
+            colIdx = Math.max(0, colIdx - 1);
+            const t = c.getAttribute('t'), v = c.querySelector('v');
+            let val = '';
+            if (t === 's') val = v ? (sharedStrings[Number(v.textContent)] || '') : '';
+            else if (t === 'inlineStr') c.querySelectorAll('t').forEach(tn => val += tn.textContent);
+            else if (t === 'str') val = v ? v.textContent : '';
+            else {
+              val = v ? v.textContent : '';
+              if (val && /^\d{5}(\.\d+)?$/.test(val) && Number(val) > 40000 && Number(val) < 60000) {
+                const dt = new Date(Math.round((Number(val) - 25569) * 86400 * 1000));
+                val = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+              }
+            }
+            rowArr[colIdx] = val;
+          });
+          if (rowArr.some(x => x !== undefined && x !== '')) rows.push(rowArr);
+        });
+        result.push({ name: sName, rows });
+      });
+    }
+    return result;
+  }
+  function parseCSV(str) {
+    const firstLine = str.split(/\r?\n/)[0] || '';
+    const sep = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
+    const arr = []; let quote = false, row = [], col = '';
+    for (let c = 0; c < str.length; c++) {
+      const ch = str[c], next = str[c + 1];
+      if (ch === '"' && quote && next === '"') { col += '"'; c++; }
+      else if (ch === '"') quote = !quote;
+      else if (ch === sep && !quote) { row.push(col); col = ''; }
+      else if ((ch === '\r' || ch === '\n') && !quote) {
+        if (ch === '\r' && next === '\n') c++;
+        row.push(col); arr.push(row); row = []; col = '';
+      } else col += ch;
+    }
+    if (col || row.length) { row.push(col); arr.push(row); }
+    return arr;
+  }
+
+  function normalizeDate(val) {
+    const s = String(val || '').trim(); if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s;
+  }
+
+  function displayDate(iso) {
+    if (!iso) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+    return iso;
+  }
+
+  function initDashboard() { renderNetworkTabs(); populateDropdowns(); renderCards(); }
+
+  function renderNetworkTabs() {
+    const counts = { ALL: allRecords.length };
+    allRecords.forEach(r => { if (r.network) counts[r.network] = (counts[r.network] || 0) + 1; });
+    const networks = ['ALL', ...Object.keys(counts).filter(k => k !== 'ALL')];
+    document.getElementById('networkTabs').innerHTML = networks.map(net => `
+      <button class="tab ${activeNetwork === net ? 'active' : ''}" onclick="selectNetwork('${net.replace(/'/g, "\\'")}')">
+        ${net === 'ALL' ? 'Все сети' : net}<span class="count">${counts[net] || 0}</span>
+      </button>`).join('');
+  }
+
+  function selectNetwork(net) { activeNetwork = net; renderNetworkTabs(); populateDropdowns(); renderCards(); }
+  function getNetworkScopedRecords() { return activeNetwork === 'ALL' ? allRecords : allRecords.filter(r => r.network === activeNetwork); }
+
+  function populateDropdowns() {
+    const base = getNetworkScopedRecords();
+    fillSelect('managerFilter', base.map(r => r.manager), 'Все менеджеры');
+    fillSelect('cityFilter', base.map(r => r.city && r.city !== '0' ? r.city : ''), 'Все города');
+    fillSelect('storeFilter', base.map(r => r.store), 'Все магазины');
+    fillSelect('brandFilter', base.map(r => r.brand), 'Все бренды');
+    fillSelect('typeFilter', base.map(r => r.type), 'Все типы');
+  }
+
+  function onFilterChange() {
+    const base = getNetworkScopedRecords(), mgr = document.getElementById('managerFilter').value, city = document.getElementById('cityFilter').value;
+    fillSelect('storeFilter', base.filter(r => (!mgr || r.manager === mgr) && (!city || r.city === city)).map(r => r.store), 'Все магазины');
+    renderCards();
+  }
+
+  function fillSelect(id, values, placeholder) {
+    const el = document.getElementById(id), prev = el.value;
+    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+    el.innerHTML = `<option value="">${placeholder}</option>` + unique.map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v}</option>`).join('');
+    if (unique.includes(prev)) el.value = prev;
+  }
+
+  function resetFilters() {
+    ['searchInput', 'managerFilter', 'cityFilter', 'storeFilter', 'brandFilter', 'typeFilter', 'dateFilter'].forEach(id => document.getElementById(id).value = '');
+    populateDropdowns(); renderCards();
+  }
+  function getBadgeClass(type) {
+    const t = type.toUpperCase();
+    if (t.includes('GWP')) return 'gwp';
+    if (t.includes('SAMPLE')) return 'samples';
+    if (t.includes('СПРЕИНГ')) return 'spray';
+    return '';
+  }
+
+  function renderCards() {
+    const container = document.getElementById('cardsContainer');
+    if (!allRecords.length) return;
+    const q = document.getElementById('searchInput').value.toLowerCase().trim(),
+          mgr = document.getElementById('managerFilter').value, city = document.getElementById('cityFilter').value,
+          store = document.getElementById('storeFilter').value, brand = document.getElementById('brandFilter').value,
+          type = document.getElementById('typeFilter').value, targetDate = document.getElementById('dateFilter').value;
+
+    const filtered = getNetworkScopedRecords().filter(r => {
+      if (mgr && r.manager !== mgr) return false;
+      if (city && r.city !== city) return false;
+      if (store && r.store !== store) return false;
+      if (brand && r.brand !== brand) return false;
+      if (type && r.type !== type) return false;
+      if (targetDate && ((r.dateStart && targetDate < r.dateStart) || (r.dateEnd && targetDate > r.dateEnd) || (!r.dateStart && !r.dateEnd))) return false;
+      if (q && !`${r.store} ${r.city} ${r.manager} ${r.brand} ${r.type} ${r.mechanics} ${r.sku} ${r.material} ${r.comment} ${r.id}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    document.getElementById('foundCounter').innerHTML = `Найдено позиций: <strong>${filtered.length}</strong>`;
+    const totalQty = filtered.reduce((acc, r) => acc + (typeof r.qty === 'number' ? r.qty : 0), 0);
+    document.getElementById('qtyCounter').innerHTML = `Суммарное кол-во: <strong>${totalQty.toLocaleString('ru-RU')}</strong>`;
+    if (!filtered.length) { container.innerHTML = `<div class="empty-state">По выбранным фильтрам акций не найдено.</div>`; return; }
+
+    container.innerHTML = filtered.slice(0, 250).map(r => {
+      const periodStr = (r.dateStart || r.dateEnd) ? `${displayDate(r.dateStart) || '...'} — ${displayDate(r.dateEnd) || '...'}` : (r.periodCond || 'Период не указан');
+      const showPhotoBtn = (r.type.toUpperCase().includes('GWP') || r.type.toUpperCase().includes('SAMPLE')) && r.material;
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div><div class="store-title">${r.store || 'Без названия ТТ'}</div><div class="store-sub">${[r.city && r.city !== '0' ? r.city : '', r.manager].filter(Boolean).join(' • ')}</div></div>
+            <span class="net-pill">${r.network}</span>
+          </div>
+          <div class="badges">
+            ${r.brand ? `<span class="brand-tag">${r.brand}</span>` : ''}
+            ${r.type ? `<span class="badge ${getBadgeClass(r.type)}">${r.type}</span>` : ''}
+            ${r.qty !== '' ? `<span class="net-pill">Кол-во: ${r.qty}</span>` : ''}
+          </div>
+          <div class="period-box"><strong>📅 ${periodStr}</strong>${r.periodCond && (r.dateStart || r.dateEnd) ? `<div style="margin-top:2px;color:#78716c;">${r.periodCond}</div>` : ''}</div>
+          ${r.mechanics ? `<div class="mech-text">${r.mechanics}</div>` : ''}
+          ${(r.material || r.sku) ? `<div class="material-box">${r.material ? `<div class="material-name">🎁 ${r.material}</div>` : ''}${r.sku ? `<div style="color:#78716c;margin-top:2px;">Арт: ${r.sku}</div>` : ''}${r.comment ? `<div style="color:#78716c;margin-top:2px;">${r.comment}</div>` : ''}</div>` : (r.comment ? `<div style="font-size:12px;color:#78716c;">${r.comment}</div>` : '')}
+          <div class="card-footer">
+            <span>ID: ${r.id || '—'} ${r.source ? `• ${r.source}` : ''}</span>
+            ${showPhotoBtn ? `<a class="photo-link" href="https://yandex.ru{encodeURIComponent(r.brand + ' ' + r.material)}" target="_blank">🔍 Фото подарка</a>` : ''}
+          </div>
+        </div>`;
+    }).join('') + (filtered.length > 250 ? `<div class="empty-state">Показаны первые 250 из ${filtered.length} позиций. Уточните фильтр, чтобы увидеть нужные точки.</div>` : '');
+  }
+</script>
+</body>
+</html>
