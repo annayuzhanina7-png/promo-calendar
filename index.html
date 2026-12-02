@@ -4,85 +4,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PUIG — Календарь маркетинговых активностей</title>
-  <script src="https://jsdelivr.net"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://unpkg.com"><\/script>');
-    }
-  </script>
   <style>
     :root {
-      --primary: #1c1917;
-      --taupe: #c2b5a3;
-      --taupe-dark: #8c7d6b;
-      --taupe-soft: #f0ece6;
-      --bg: #f7f5f2;
-      --card: #ffffff;
-      --text: #292524;
-      --muted: #78716c;
-      --border: #e7e2da;
-      --gwp-bg: #f5efe6; --gwp-text: #7c5e3c;
-      --smp-bg: #eceae6; --smp-text: #44403c;
-      --spr-bg: #f7ebeb; --spr-text: #883a47;
-      --pos-bg: #f0ede8; --pos-text: #57534e;
+      --primary: #1c1917; --taupe: #c2b5a3; --taupe-dark: #8c7d6b; --taupe-soft: #f0ece6;
+      --bg: #f7f5f2; --card: #ffffff; --text: #292524; --muted: #78716c; --border: #e7e2da;
+      --gwp-bg: #f5efe6; --gwp-text: #7c5e3c; --smp-bg: #eceae6; --smp-text: #44403c;
+      --spr-bg: #f7ebeb; --spr-text: #883a47; --pos-bg: #f0ede8; --pos-text: #57534e;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
     .container { max-width: 1280px; margin: 0 auto; }
-    .header {
-      background: var(--card); border-radius: 16px; padding: 16px 18px;
-      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
-      margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
-    }
+    .header { background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
     .brand-header { display: flex; align-items: center; gap: 14px; }
     .puig-emblem { width: 44px; height: 52px; flex-shrink: 0; }
-    .puig-wordmark {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 13px; letter-spacing: 0.28em; color: var(--taupe-dark);
-      font-weight: 700; text-transform: uppercase; margin-bottom: 2px;
-    }
+    .puig-wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 13px; letter-spacing: 0.28em; color: var(--taupe-dark); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
     .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--primary); line-height: 1.2; }
     .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      background: var(--primary); color: #fff; border: none; padding: 10px 15px;
-      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
-    }
-    .btn:hover { background: #332e2b; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .btn-light { background: var(--taupe-soft); color: var(--primary); border: 1px solid var(--border); }
     input[type="file"] { display: none; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer;
-      white-space: nowrap; color: var(--text); transition: 0.15s;
-    }
+    .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text); }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .tab .count { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; background: var(--taupe-soft); color: var(--primary); }
     .tab.active .count { background: var(--taupe); color: var(--primary); }
-    .filters {
-      background: var(--card); border-radius: 16px; padding: 14px;
-      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
-      margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
-    }
+    .filters { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); margin-bottom: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .filter-item { display: flex; flex-direction: column; gap: 4px; }
     .filter-item label { font-size: 10px; font-weight: 700; color: var(--taupe-dark); text-transform: uppercase; letter-spacing: 0.05em; }
-    select, input[type="text"], input[type="date"] {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 13px; background: #fcfbfa; color: var(--text); outline: none;
-    }
-    select:focus, input:focus { border-color: var(--taupe-dark); background: #fff; }
+    select, input[type="text"], input[type="date"] { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fcfbfa; color: var(--text); outline: none; }
     .search-wide { grid-column: 1 / -1; }
     .summary-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--muted); padding: 0 4px; }
     .summary-bar strong { color: var(--primary); }
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
-    .card {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px;
-    }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .store-title { font-weight: 700; font-size: 15px; color: var(--primary); line-height: 1.25; }
     .store-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -99,11 +55,10 @@
     .material-name { font-weight: 600; color: var(--primary); }
     .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
     .photo-link { color: var(--taupe-dark); text-decoration: none; font-weight: 700; font-size: 12px; }
-    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 16px; padding: 40px 20px; text-align: center; color: var(--muted); border: 1px solid var(--border); }
+    .empty-state { grid-column: 1 / -1; background: var(--card); border-radius: 16px; padding: 32px 20px; text-align: center; color: var(--muted); border: 1px solid var(--border); line-height: 1.5; }
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
-
 <body>
 <div class="container">
   <div class="header">
@@ -121,12 +76,12 @@
       <div>
         <div class="puig-wordmark">PUIG</div>
         <h1>Календарь маркетинговых активностей</h1>
-        <div class="meta" id="statusText">Загрузите Excel-файл календаря (.xlsx / .xls)</div>
+        <div class="meta" id="statusText">Загрузите таблицу календаря в формате CSV (из Excel)</div>
       </div>
     </div>
     <div class="btn-group">
-      <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
-      <input type="file" id="excelInput">
+      <label class="btn" for="fileInput">📂 Загрузить календарь (.csv)</label>
+      <input type="file" id="fileInput">
       <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
     </div>
   </div>
@@ -168,15 +123,13 @@
   <div class="cards-grid" id="cardsContainer">
     <div class="empty-state">
       <h3>Нет загруженных данных</h3>
-      <p>Нажмите кнопку <b>«Загрузить / Обновить Excel»</b> и выберите файл календаря.</p>
+      <p>В Excel нажмите <b>Файл → Сохранить как → CSV UTF-8 (*.csv)</b> (лист «Выгрузка» или нужной сети), затем нажмите кнопку <b>«Загрузить календарь (.csv)»</b> выше.</p>
     </div>
   </div>
 </div>
-
 <script>
   let allRecords = [];
   let activeNetwork = 'ALL';
-  const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
 
   window.onload = () => {
     try {
@@ -190,82 +143,99 @@
     } catch (e) {}
   };
 
-  document.getElementById('excelInput').addEventListener('change', function(e) {
+  document.getElementById('fileInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById('statusText');
-    statusEl.textContent = '⏳ Читаю файл ' + file.name + '...';
-
-    if (typeof XLSX === 'undefined') {
-      statusEl.textContent = '❌ Модуль чтения Excel не загрузился. Обновите страницу с интернетом.';
+    if (file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xls')) {
+      statusEl.textContent = '⚠️ Сохраните таблицу в Excel как CSV UTF-8 (*.csv) и загрузите её.';
+      e.target.value = '';
       return;
     }
-
+    statusEl.textContent = '⏳ Загружаю ' + file.name + '...';
     const reader = new FileReader();
-    reader.onerror = function() {
-      statusEl.textContent = '❌ Не удалось открыть файл. Сохраните его в «Файлы» и попробуйте снова.';
-    };
     reader.onload = function(evt) {
-      setTimeout(() => {
-        try {
-          const data = new Uint8Array(evt.target.result);
-          const workbook = XLSX.read(data, { type: 'array', cellDates: true, sheetRows: 1500 });
-          let parsed = [];
-          workbook.SheetNames.forEach(sheetName => {
-            if (IGNORE_SHEETS.includes(sheetName.trim().toLowerCase())) return;
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
-            for (let i = 0; i < rows.length; i++) {
-              const row = rows[i];
-              const clean = {};
-              Object.keys(row).forEach(k => clean[k.trim()] = row[k]);
-              const store = String(clean['Магазин'] || '').trim();
-              const type = String(clean['Тип активности'] || '').trim();
-              const brand = String(clean['Бренд'] || '').trim();
-              if (!store && !type && !brand) continue;
-              parsed.push({
-                network: String(clean['Сеть'] || sheetName).trim(),
-                store: store,
-                city: String(clean['Город'] || '').trim(),
-                manager: String(clean['Менеджер'] || '').trim(),
-                brand: brand, type: type,
-                dateStart: formatExcelDate(clean['Дата начала']),
-                dateEnd: formatExcelDate(clean['Дата окончания']),
-                mechanics: String(clean['Механика / время'] || '').trim(),
-                sku: String(clean['Артикул'] || '').trim(),
-                material: String(clean['Материал / размер'] || '').trim(),
-                qty: clean['Кол-во'] !== '' ? Number(clean['Кол-во']) || clean['Кол-во'] : '',
-                periodCond: String(clean['Условия периода'] || '').trim(),
-                source: String(clean['Источник'] || '').trim(),
-                comment: String(clean['Комментарий'] || '').trim(),
-                id: String(clean['ID активности'] || '').trim()
-              });
-            }
-          });
-          allRecords = parsed;
-          const meta = `✅ Файл: ${file.name} • Акций: ${allRecords.length} (${new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'})})`;
-          try {
-            localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
-            localStorage.setItem('promoCalendarMeta', meta);
-          } catch (err) {}
-          statusEl.textContent = meta;
-          activeNetwork = 'ALL';
-          initDashboard();
-        } catch (err) {
-          statusEl.textContent = '❌ Ошибка чтения Excel: ' + err.message;
-        }
-      }, 50);
+      const text = evt.target.result;
+      const rows = parseCSV(text);
+      if (rows.length < 2) {
+        statusEl.textContent = '❌ Файл пустой или не распознан.';
+        return;
+      }
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      const idx = name => headers.findIndex(h => h.includes(name));
+      const cNet = idx('сеть'), cStore = idx('магазин'), cCity = idx('город'),
+            cMgr = idx('менеджер'), cBrand = idx('бренд'), cType = idx('тип активности'),
+            cStart = idx('дата начала'), cEnd = idx('дата окончания'),
+            cMech = idx('механика'), cSku = idx('артикул'), cMat = idx('материал'),
+            cQty = idx('кол-во'), cCond = idx('условия периода'),
+            cSrc = idx('источник'), cCom = idx('комментарий'), cId = idx('id');
+
+      let parsed = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const store = cStore >= 0 ? (r[cStore] || '').trim() : '';
+        const type = cType >= 0 ? (r[cType] || '').trim() : '';
+        const brand = cBrand >= 0 ? (r[cBrand] || '').trim() : '';
+        if (!store && !type && !brand) continue;
+        const rawQty = cQty >= 0 ? (r[cQty] || '').trim() : '';
+        parsed.push({
+          network: cNet >= 0 && r[cNet] ? r[cNet].trim() : 'Сеть',
+          store: store,
+          city: cCity >= 0 ? (r[cCity] || '').trim() : '',
+          manager: cMgr >= 0 ? (r[cMgr] || '').trim() : '',
+          brand: brand, type: type,
+          dateStart: normalizeDate(cStart >= 0 ? r[cStart] : ''),
+          dateEnd: normalizeDate(cEnd >= 0 ? r[cEnd] : ''),
+          mechanics: cMech >= 0 ? (r[cMech] || '').trim() : '',
+          sku: cSku >= 0 ? (r[cSku] || '').trim() : '',
+          material: cMat >= 0 ? (r[cMat] || '').trim() : '',
+          qty: rawQty !== '' && !isNaN(Number(rawQty.replace(',', '.'))) ? Number(rawQty.replace(',', '.')) : rawQty,
+          periodCond: cCond >= 0 ? (r[cCond] || '').trim() : '',
+          source: cSrc >= 0 ? (r[cSrc] || '').trim() : '',
+          comment: cCom >= 0 ? (r[cCom] || '').trim() : '',
+          id: cId >= 0 ? (r[cId] || '').trim() : ''
+        });
+      }
+      allRecords = parsed;
+      const meta = `✅ ${file.name} • Акций: ${allRecords.length}`;
+      try {
+        localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
+        localStorage.setItem('promoCalendarMeta', meta);
+      } catch (err) {}
+      statusEl.textContent = meta;
+      activeNetwork = 'ALL';
+      initDashboard();
     };
-    reader.readAsArrayBuffer(file);
+    reader.readAsText(file, 'UTF-8');
     e.target.value = '';
   });
 
-  function formatExcelDate(val) {
-    if (!val) return '';
-    if (val instanceof Date && !isNaN(val)) {
-      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+  function parseCSV(str) {
+    const firstLine = str.split(/\r?\n/)[0] || '';
+    const sep = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
+    const arr = [];
+    let quote = false, row = [], col = '';
+    for (let c = 0; c < str.length; c++) {
+      const ch = str[c], next = str[c + 1];
+      if (ch === '"' && quote && next === '"') { col += '"'; c++; }
+      else if (ch === '"') { quote = !quote; }
+      else if (ch === sep && !quote) { row.push(col); col = ''; }
+      else if ((ch === '\r' || ch === '\n') && !quote) {
+        if (ch === '\r' && next === '\n') c++;
+        row.push(col); arr.push(row); row = []; col = '';
+      } else { col += ch; }
     }
-    const str = String(val).trim();
-    return /^\d{4}-\d{2}-\d{2}/.test(str) ? str.slice(0, 10) : str;
+    if (col || row.length) { row.push(col); arr.push(row); }
+    return arr;
+  }
+
+  function normalizeDate(val) {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    return s;
   }
 
   function displayDate(iso) {
@@ -276,7 +246,6 @@
     }
     return iso;
   }
-
   function initDashboard() { renderNetworkTabs(); populateDropdowns(); renderCards(); }
 
   function renderNetworkTabs() {
@@ -408,4 +377,3 @@
 </script>
 </body>
 </html>
-
