@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Календарь маркетинговых активностей</title>
   <script src="https://sheetjs.com"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cloudflare.com"><\/script>');
+    }
+  </script>
   <style>
     :root {
       --primary: #111827; --accent: #2563eb; --bg: #f3f4f6; --card: #ffffff;
@@ -17,7 +22,7 @@
     .container { max-width: 1280px; margin: 0 auto; }
     .header { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .header h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--primary); }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-word; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn { background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
@@ -57,6 +62,7 @@
     @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
+
 <body>
 <div class="container">
   <div class="header">
@@ -66,7 +72,7 @@
     </div>
     <div class="btn-group">
       <label class="btn" for="excelInput">📂 Загрузить / Обновить Excel</label>
-      <input type="file" id="excelInput" accept=".xlsx, .xls, .csv">
+      <input type="file" id="excelInput">
       <button class="btn btn-light" onclick="resetFilters()">Сбросить фильтры</button>
     </div>
   </div>
@@ -112,67 +118,91 @@
     </div>
   </div>
 </div>
+
 <script>
   let allRecords = [];
   let activeNetwork = 'ALL';
   const IGNORE_SHEETS = ['выгрузка', 'карточки для телефона', 'инструкция', 'магазины', 'справочно', 'фильтры'];
 
   window.onload = () => {
-    const cached = localStorage.getItem('promoCalendarData');
-    const cachedMeta = localStorage.getItem('promoCalendarMeta');
-    if (cached) {
-      allRecords = JSON.parse(cached);
-      document.getElementById('statusText').textContent = cachedMeta || 'Данные восстановлены из памяти';
-      initDashboard();
-    }
+    try {
+      const cached = localStorage.getItem('promoCalendarData');
+      const cachedMeta = localStorage.getItem('promoCalendarMeta');
+      if (cached) {
+        allRecords = JSON.parse(cached);
+        document.getElementById('statusText').textContent = cachedMeta || 'Данные восстановлены из памяти';
+        initDashboard();
+      }
+    } catch (e) {}
   };
 
   document.getElementById('excelInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
+    const statusEl = document.getElementById('statusText');
+    statusEl.textContent = '⏳ Читаю файл ' + file.name + '...';
+
+    if (typeof XLSX === 'undefined') {
+      statusEl.textContent = '❌ Модуль чтения Excel не загрузился. Обновите страницу с интернетом.';
+      return;
+    }
+
     const reader = new FileReader();
+    reader.onerror = function() {
+      statusEl.textContent = '❌ Не удалось открыть файл на устройстве. Сохраните его в «Файлы» и попробуйте снова.';
+    };
     reader.onload = function(evt) {
-      const data = new Uint8Array(evt.target.result);
-      const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-      let parsed = [];
-      workbook.SheetNames.forEach(sheetName => {
-        if (IGNORE_SHEETS.includes(sheetName.trim().toLowerCase())) return;
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
-        rows.forEach(row => {
-          const clean = {};
-          Object.keys(row).forEach(k => clean[k.trim()] = row[k]);
-          const net = String(clean['Сеть'] || sheetName).trim();
-          const store = String(clean['Магазин'] || '').trim();
-          const type = String(clean['Тип активности'] || '').trim();
-          const brand = String(clean['Бренд'] || '').trim();
-          if (!store && !type && !brand) return;
-          parsed.push({
-            network: net, store: store,
-            city: String(clean['Город'] || '').trim(),
-            manager: String(clean['Менеджер'] || '').trim(),
-            brand: brand, type: type,
-            dateStart: formatExcelDate(clean['Дата начала']),
-            dateEnd: formatExcelDate(clean['Дата окончания']),
-            mechanics: String(clean['Механика / время'] || '').trim(),
-            sku: String(clean['Артикул'] || '').trim(),
-            material: String(clean['Материал / размер'] || '').trim(),
-            qty: clean['Кол-во'] !== '' ? Number(clean['Кол-во']) || clean['Кол-во'] : '',
-            periodCond: String(clean['Условия периода'] || '').trim(),
-            source: String(clean['Источник'] || '').trim(),
-            comment: String(clean['Комментарий'] || '').trim(),
-            id: String(clean['ID активности'] || '').trim()
+      setTimeout(() => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true, sheetRows: 1500 });
+          let parsed = [];
+          workbook.SheetNames.forEach(sheetName => {
+            if (IGNORE_SHEETS.includes(sheetName.trim().toLowerCase())) return;
+            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+            for (let i = 0; i < rows.length; i++) {
+              const row = rows[i];
+              const clean = {};
+              Object.keys(row).forEach(k => clean[k.trim()] = row[k]);
+              const store = String(clean['Магазин'] || '').trim();
+              const type = String(clean['Тип активности'] || '').trim();
+              const brand = String(clean['Бренд'] || '').trim();
+              if (!store && !type && !brand) continue;
+              parsed.push({
+                network: String(clean['Сеть'] || sheetName).trim(),
+                store: store,
+                city: String(clean['Город'] || '').trim(),
+                manager: String(clean['Менеджер'] || '').trim(),
+                brand: brand, type: type,
+                dateStart: formatExcelDate(clean['Дата начала']),
+                dateEnd: formatExcelDate(clean['Дата окончания']),
+                mechanics: String(clean['Механика / время'] || '').trim(),
+                sku: String(clean['Артикул'] || '').trim(),
+                material: String(clean['Материал / размер'] || '').trim(),
+                qty: clean['Кол-во'] !== '' ? Number(clean['Кол-во']) || clean['Кол-во'] : '',
+                periodCond: String(clean['Условия периода'] || '').trim(),
+                source: String(clean['Источник'] || '').trim(),
+                comment: String(clean['Комментарий'] || '').trim(),
+                id: String(clean['ID активности'] || '').trim()
+              });
+            }
           });
-        });
-      });
-      allRecords = parsed;
-      const meta = `Файл: ${file.name} • Обновлено: ${new Date().toLocaleString('ru-RU')} • Активных строк: ${allRecords.length}`;
-      localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
-      localStorage.setItem('promoCalendarMeta', meta);
-      document.getElementById('statusText').textContent = meta;
-      activeNetwork = 'ALL';
-      initDashboard();
+          allRecords = parsed;
+          const meta = `✅ Файл: ${file.name} • Акций: ${allRecords.length} (${new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'})})`;
+          try {
+            localStorage.setItem('promoCalendarData', JSON.stringify(allRecords));
+            localStorage.setItem('promoCalendarMeta', meta);
+          } catch (err) {}
+          statusEl.textContent = meta;
+          activeNetwork = 'ALL';
+          initDashboard();
+        } catch (err) {
+          statusEl.textContent = '❌ Ошибка чтения Excel: ' + err.message;
+        }
+      }, 50);
     };
     reader.readAsArrayBuffer(file);
+    e.target.value = '';
   });
 
   function formatExcelDate(val) {
@@ -192,6 +222,7 @@
     }
     return iso;
   }
+
   function initDashboard() { renderNetworkTabs(); populateDropdowns(); renderCards(); }
 
   function renderNetworkTabs() {
